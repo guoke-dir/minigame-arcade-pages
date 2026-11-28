@@ -1,11 +1,11 @@
-import { distance, keyOf, roundAxial } from "./hex.js?v=20";
-import { createWorld, isFogEdge, random01, WORLD_SEED } from "./world.js?v=20";
+import { distance, keyOf, roundAxial } from "./hex.js?v=21";
+import { createWorld, isFogEdge, random01, WORLD_SEED } from "./world.js?v=21";
 import {
   WEATHER_ORDER,
   WEATHERS,
   WORLD_EVENT_ORDER,
   WORLD_EVENTS,
-} from "./content.js?v=20";
+} from "./content.js?v=21";
 
 export const SAVE_VERSION = 1;
 export const BEACON_RANGE = 2;
@@ -333,6 +333,125 @@ export function orderForeman(game, q, r) {
   foreman.timer = 0;
   emit(game, { type: "foremanOrder", q, r });
   return { ok: true, path };
+}
+
+export function harvestFocusReason(game, q, r) {
+  const tile = game.world.get(q, r);
+  if (!tile || !tile.revealed) return "fog";
+  if (!tile.resource) return "resource";
+  if (tile.resource.remaining <= 0) return "depleted";
+  return null;
+}
+
+export function setHarvestFocus(game, q, r) {
+  const reason = harvestFocusReason(game, q, r);
+  if (reason) return { ok: false, reason };
+  const tile = game.world.get(q, r);
+  if (game.harvestFocus?.key === tile.key) {
+    game.harvestFocus = null;
+    emit(game, { type: "harvestFocus", cleared: true, q, r });
+    return { ok: true, cleared: true };
+  }
+  game.harvestFocus = {
+    q,
+    r,
+    key: tile.key,
+    type: tile.resource.type,
+  };
+  addFx(game, {
+    type: "harvestFocus",
+    q,
+    r,
+    color: tile.resource.type,
+    duration: 0.8,
+  });
+  emit(game, { type: "harvestFocus", q, r, resource: tile.resource.type, cleared: false });
+  return { ok: true, cleared: false, focus: game.harvestFocus };
+}
+
+function combatFocusTarget(game) {
+  const focus = game.combatFocus;
+  if (!focus) return null;
+  if (focus.type === "enemy") {
+    return game.enemies.find((enemy) => enemy.id === focus.id) || null;
+  }
+  if (focus.type === "nest") {
+    return game.enemyNests.find((nest) => nest.id === focus.id) || null;
+  }
+  return null;
+}
+
+function focusCell(target) {
+  if (!target) return { q: 0, r: 0 };
+  return target.kind ? enemyCell(target) : { q: target.q, r: target.r };
+}
+
+function clearCombatFocus(game, reason) {
+  if (!game.combatFocus) return;
+  const target = combatFocusTarget(game);
+  const cell = focusCell(target);
+  game.combatFocus = null;
+  if (target) addFx(game, { type: "focusClear", q: cell.q, r: cell.r, duration: 0.45 });
+  emit(game, { type: "combatFocus", cleared: true, reason });
+}
+
+function clearHarvestFocus(game, reason) {
+  if (!game.harvestFocus) return;
+  const focus = game.harvestFocus;
+  game.harvestFocus = null;
+  emit(game, { type: "harvestFocus", cleared: true, q: focus.q, r: focus.r, reason });
+}
+
+export function combatFocusReason(game, type, id) {
+  if (type === "enemy") {
+    const enemy = game.enemies.find((entry) => entry.id === id);
+    if (!enemy) return "target";
+    if (enemy.state === "burrowing") return "burrow";
+    return null;
+  }
+  if (type === "nest") {
+    return game.enemyNests.some((nest) => nest.id === id) ? null : "target";
+  }
+  return "target";
+}
+
+export function setCombatFocus(game, type, id) {
+  const reason = combatFocusReason(game, type, id);
+  if (reason) return { ok: false, reason };
+  const target = type === "enemy"
+    ? game.enemies.find((enemy) => enemy.id === id)
+    : game.enemyNests.find((nest) => nest.id === id);
+  game.combatFocus = {
+    type,
+    id,
+    remaining: COMBAT_FOCUS_TIME,
+  };
+  const cell = focusCell(target);
+  addFx(game, { type: "focusSet", q: cell.q, r: cell.r, duration: 0.7 });
+  emit(game, { type: "combatFocus", cleared: false, targetType: type, targetId: id });
+  return { ok: true, focus: game.combatFocus, target };
+}
+
+function updateFocus(game, dt) {
+  if (game.harvestFocus) {
+    const tile = game.world.get(game.harvestFocus.q, game.harvestFocus.r);
+    if (
+      !tile ||
+      !tile.revealed ||
+      !tile.resource ||
+      tile.resource.remaining <= 0
+    ) {
+      clearHarvestFocus(game, "lost");
+    }
+  }
+  if (!game.combatFocus) return;
+  const target = combatFocusTarget(game);
+  if (!target) {
+    clearCombatFocus(game, "lost");
+    return;
+  }
+  game.combatFocus.remaining = Math.max(0, game.combatFocus.remaining - dt);
+  if (game.combatFocus.remaining <= 0) clearCombatFocus(game, "expired");
 }
 
 export function turretReason(game, q, r) {
@@ -756,6 +875,9 @@ function assignTarget(game, unit) {
     candidates.push({ tile, path });
   }
   candidates.sort((a, b) => {
+    const focusKey = game.harvestFocus?.key;
+    const focusDelta = (a.tile.key === focusKey ? 0 : 1) - (b.tile.key === focusKey ? 0 : 1);
+    if (focusDelta !== 0) return focusDelta;
     if (a.path.length !== b.path.length) return a.path.length - b.path.length;
     return b.tile.resource.remaining - a.tile.resource.remaining;
   });
@@ -1021,6 +1143,9 @@ function removeTurret(game, turret) {
 
 function removeEnemyNest(game, nest) {
   game.enemyNests = game.enemyNests.filter((entry) => entry !== nest);
+  if (game.combatFocus?.type === "nest" && game.combatFocus.id === nest.id) {
+    clearCombatFocus(game, "lost");
+  }
   game.stats.nestsDestroyed += 1;
   gainResource(game, "bolt", 2);
   gainResource(game, "fiber", 1);
@@ -1357,6 +1482,17 @@ function moveWaspToward(wasp, q, r, dt, speed = WASP_SPEED) {
 }
 
 function findWaspTarget(game, hive) {
+  const focus = game.combatFocus;
+  if (focus?.type === "enemy") {
+    const focused = game.enemies.find((enemy) => enemy.id === focus.id);
+    if (
+      focused &&
+      focused.state !== "burrowing" &&
+      distance(hive, enemyCell(focused)) <= WASP_RANGE
+    ) {
+      return focused;
+    }
+  }
   let target = null;
   let bestPriority = Infinity;
   let bestDistance = Infinity;
@@ -1403,6 +1539,18 @@ function updateWasps(game, dt) {
       (target.state === "burrowing" ||
         !game.enemies.includes(target) ||
         distance(hive, enemyCell(target)) > WASP_RANGE + 0.35)
+    ) {
+      target = null;
+      wasp.targetId = null;
+    }
+    const focusedEnemy = game.combatFocus?.type === "enemy"
+      ? game.enemies.find((enemy) => enemy.id === game.combatFocus.id)
+      : null;
+    if (
+      focusedEnemy &&
+      focusedEnemy.state !== "burrowing" &&
+      distance(hive, enemyCell(focusedEnemy)) <= WASP_RANGE &&
+      target?.id !== focusedEnemy.id
     ) {
       target = null;
       wasp.targetId = null;
@@ -1546,6 +1694,9 @@ function updateEnemies(game, dt) {
 
 function killEnemy(game, enemy) {
   game.enemies = game.enemies.filter((entry) => entry !== enemy);
+  if (game.combatFocus?.type === "enemy" && game.combatFocus.id === enemy.id) {
+    clearCombatFocus(game, "lost");
+  }
   game.stats.kills += 1;
   emit(game, { type: "enemyKilled" });
   checkOutcome(game);
@@ -1671,7 +1822,10 @@ function updateForeman(game, dt) {
   for (const enemy of game.enemies) {
     if (enemy.state === "burrowing") continue;
     const d = distance(nearestCell(foreman), enemyCell(enemy));
-    const priority = enemyThreatPriority(enemy);
+    const priority =
+      game.combatFocus?.type === "enemy" && enemy.id === game.combatFocus.id
+        ? -1
+        : enemyThreatPriority(enemy);
     if (d <= FOREMAN_RANGE && (priority < bestPriority || (priority === bestPriority && d < bestDistance))) {
       bestPriority = priority;
       bestDistance = d;
@@ -1723,12 +1877,24 @@ function updateGuards(game, dt) {
     if (guard.cooldown > 0) continue;
     let target = null;
     let best = Infinity;
-    for (const enemy of game.enemies) {
-      if (enemy.state === "burrowing") continue;
-      const d = distance(guard, enemyCell(enemy));
-      if (d <= GUARD_RANGE && d < best) {
-        best = d;
-        target = enemy;
+    const focus = game.combatFocus;
+    const focusedEnemy = focus?.type === "enemy"
+      ? game.enemies.find((enemy) => enemy.id === focus.id)
+      : null;
+    if (
+      focusedEnemy &&
+      focusedEnemy.state !== "burrowing" &&
+      distance(guard, enemyCell(focusedEnemy)) <= GUARD_RANGE
+    ) {
+      target = focusedEnemy;
+    } else {
+      for (const enemy of game.enemies) {
+        if (enemy.state === "burrowing") continue;
+        const d = distance(guard, enemyCell(enemy));
+        if (d <= GUARD_RANGE && d < best) {
+          best = d;
+          target = enemy;
+        }
       }
     }
     if (!target) continue;
@@ -1766,15 +1932,28 @@ function updateTurrets(game, dt) {
     let targetKind = null;
     let bestDistance = Infinity;
     let bestPriority = Infinity;
-    for (const enemy of game.enemies) {
-      if (enemy.state === "burrowing") continue;
-      const d = distance(turret, enemyCell(enemy));
-      const priority = enemyThreatPriority(enemy);
-      if (d <= TURRET_RANGE && (priority < bestPriority || (priority === bestPriority && d < bestDistance))) {
-        bestPriority = priority;
-        bestDistance = d;
-        target = enemy;
-        targetKind = "enemy";
+    const focus = game.combatFocus;
+    const focusedNest = focus?.type === "nest"
+      ? game.enemyNests.find((nest) => nest.id === focus.id)
+      : null;
+    if (focusedNest && distance(turret, focusedNest) <= TURRET_RANGE) {
+      target = focusedNest;
+      targetKind = "nest";
+      bestPriority = -1;
+    } else {
+      for (const enemy of game.enemies) {
+        if (enemy.state === "burrowing") continue;
+        const d = distance(turret, enemyCell(enemy));
+        const priority =
+          focus?.type === "enemy" && enemy.id === focus.id
+            ? -1
+            : enemyThreatPriority(enemy);
+        if (d <= TURRET_RANGE && (priority < bestPriority || (priority === bestPriority && d < bestDistance))) {
+          bestPriority = priority;
+          bestDistance = d;
+          target = enemy;
+          targetKind = "enemy";
+        }
       }
     }
     if (!target) {
@@ -1824,6 +2003,7 @@ export function tick(game, dt) {
     return game;
   }
   updateWeather(game, safeDt);
+  updateFocus(game, safeDt);
   updateProbes(game, safeDt);
   updateWorldEvents(game);
   updateEnemyNests(game, safeDt);
@@ -1901,6 +2081,21 @@ export function serialize(game) {
       state: game.foreman.state === "down" ? "down" : "idle",
       respawn: Math.max(0, Number(game.foreman.respawn) || 0),
     },
+    harvestFocus: game.harvestFocus
+      ? {
+        q: game.harvestFocus.q,
+        r: game.harvestFocus.r,
+        key: game.harvestFocus.key,
+        type: game.harvestFocus.type,
+      }
+      : null,
+    combatFocus: game.combatFocus
+      ? {
+        type: game.combatFocus.type,
+        id: game.combatFocus.id,
+        remaining: Math.max(0, Number(game.combatFocus.remaining) || 0),
+      }
+      : null,
     turrets: game.turrets.map(({ id, q, r, hp, maxHp, shield }) => ({ id, q, r, hp, maxHp, shield })),
     support: game.support.map(({ id, kind, q, r, hp, maxHp, shield }) => ({
       id,
@@ -2333,6 +2528,31 @@ export function deserialize(raw, seed = WORLD_SEED) {
         time: safeInt(Number(saved.time) * 1000, 0, 0, 820) / 1000,
         duration: 0.82,
       });
+    }
+  }
+
+  if (data.harvestFocus && typeof data.harvestFocus === "object") {
+    const q = safeInt(data.harvestFocus.q, 0, -80, 80);
+    const r = safeInt(data.harvestFocus.r, 0, -80, 80);
+    const tile = game.world.get(q, r);
+    if (tile && tile.revealed && tile.resource && tile.resource.remaining > 0) {
+      game.harvestFocus = {
+        q,
+        r,
+        key: tile.key,
+        type: tile.resource.type,
+      };
+    }
+  }
+  if (data.combatFocus && typeof data.combatFocus === "object") {
+    const type = data.combatFocus.type;
+    const id = safeInt(data.combatFocus.id, -1, -1);
+    const remaining = Math.max(0, Math.min(COMBAT_FOCUS_TIME, Number(data.combatFocus.remaining) || 0));
+    const validTarget =
+      (type === "enemy" && game.enemies.some((enemy) => enemy.id === id)) ||
+      (type === "nest" && game.enemyNests.some((nest) => nest.id === id));
+    if (validTarget && remaining > 0) {
+      game.combatFocus = { type, id, remaining };
     }
   }
 

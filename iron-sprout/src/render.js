@@ -1,5 +1,5 @@
-import { hexToPixel, pixelToHex, corners } from "./hex.js?v=20";
-import { BIOMES } from "./content.js?v=20";
+import { hexToPixel, pixelToHex, corners } from "./hex.js?v=21";
+import { BIOMES } from "./content.js?v=21";
 
 const TAU = Math.PI * 2;
 
@@ -3165,6 +3165,39 @@ function drawFx(ctx, fx, screen, size, extra = null) {
       );
       ctx.fill();
     }
+  } else if (fx.type === "harvestFocus") {
+    ctx.globalAlpha = 1 - progress;
+    const color = fx.color === "fiber" ? "#9ed9bf" : fx.color === "cell" ? "#f08a65" : "#f1c777";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.setLineDash([size * 0.07, size * 0.06]);
+    ctx.beginPath();
+    for (let index = 0; index < 6; index += 1) {
+      const angle = -Math.PI / 2 + index * (TAU / 6);
+      const radius = size * (0.38 + progress * 0.3);
+      const x = screen.x + Math.cos(angle) * radius;
+      const y = screen.y + Math.sin(angle) * radius * 0.58;
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (fx.type === "focusSet" || fx.type === "focusClear") {
+    ctx.globalAlpha = 1 - progress;
+    ctx.strokeStyle = fx.type === "focusSet" ? "#f2c174" : "#db8b66";
+    ctx.lineWidth = 1.8;
+    const radius = size * (fx.type === "focusSet" ? 0.32 + progress * 0.45 : 0.75 - progress * 0.25);
+    ctx.beginPath();
+    for (let corner = 0; corner < 4; corner += 1) {
+      const angle = corner * (Math.PI / 2) + Math.PI / 4;
+      const x = screen.x + Math.cos(angle) * radius;
+      const y = screen.y - size * 0.12 + Math.sin(angle) * radius * 0.62;
+      ctx.moveTo(x, y - size * 0.09);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + size * 0.09, y);
+    }
+    ctx.stroke();
   } else if (fx.type === "waspSting") {
     ctx.globalAlpha = 1 - progress;
     ctx.strokeStyle = "#ffd88b";
@@ -3600,6 +3633,99 @@ function drawTapPulse(ctx, x, y, time, size) {
   ctx.beginPath();
   ctx.arc(x, y, size * 0.055, 0, TAU);
   ctx.fill();
+  ctx.restore();
+}
+
+function drawHarvestFocus(ctx, screen, size, time, focus) {
+  const color =
+    focus.type === "fiber" ? "#9ed9bf" :
+      focus.type === "cell" ? "#f08a65" :
+        "#f1c777";
+  ctx.save();
+  ctx.translate(screen.x, screen.y);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash([size * 0.08, size * 0.07]);
+  ctx.lineDashOffset = -time * size * 0.13;
+  for (const radius of [0.48, 0.6]) {
+    ctx.beginPath();
+    for (let index = 0; index < 6; index += 1) {
+      const angle = -Math.PI / 2 + index * (TAU / 6);
+      const x = Math.cos(angle) * size * radius;
+      const y = Math.sin(angle) * size * radius * 0.58;
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const flagX = size * 0.3;
+  const flagY = -size * 0.58;
+  ctx.strokeStyle = "#4c321d";
+  ctx.lineWidth = Math.max(1.4, size * 0.035);
+  ctx.beginPath();
+  ctx.moveTo(flagX, size * 0.08);
+  ctx.lineTo(flagX, flagY);
+  ctx.stroke();
+  const flutter = Math.sin(time * 5.5) * size * 0.025;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(flagX, flagY);
+  ctx.quadraticCurveTo(flagX + size * 0.18, flagY + size * 0.02 + flutter, flagX + size * 0.3, flagY + size * 0.08);
+  ctx.lineTo(flagX, flagY + size * 0.17);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#4b311c";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = "rgba(255, 245, 210, .74)";
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.035, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCombatFocus(ctx, screen, size, time, remaining, targetType) {
+  const color = targetType === "nest" ? "#f0c274" : "#f07b58";
+  const radius = size * (targetType === "nest" ? 0.78 : 0.58);
+  ctx.save();
+  ctx.translate(screen.x, screen.y - size * 0.12);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  for (let corner = 0; corner < 4; corner += 1) {
+    const angle = corner * (Math.PI / 2) + Math.PI / 4;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius * 0.64;
+    const tangent = angle + Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(x - Math.cos(tangent) * size * 0.12, y - Math.sin(tangent) * size * 0.08);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x + Math.cos(angle) * size * 0.08, y + Math.sin(angle) * size * 0.05);
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.rotate(time * 1.4);
+  ctx.strokeStyle = "rgba(255, 235, 176, .62)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(0, -size * 0.2);
+  ctx.lineTo(size * 0.07, 0);
+  ctx.lineTo(0, size * 0.12);
+  ctx.lineTo(-size * 0.07, 0);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+  const progress = Math.max(0, Math.min(1, remaining / 6));
+  ctx.strokeStyle = "rgba(53, 33, 20, .5)";
+  ctx.lineWidth = Math.max(1.2, size * 0.032);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.82, -Math.PI / 2, Math.PI * 1.5);
+  ctx.stroke();
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.82, -Math.PI / 2, -Math.PI / 2 + progress * TAU);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -4296,6 +4422,9 @@ export class Renderer {
       if (screen.x < -size || screen.x > width + size || screen.y < -size || screen.y > height + size) continue;
       drawBiomeScenery(ctx, screen, tile, size, time);
       if (tile.resource) drawResourceNode(ctx, screen, tile, size, time);
+      if (game.harvestFocus?.key === tile.key) {
+        drawHarvestFocus(ctx, screen, size, time, game.harvestFocus);
+      }
       if (tile.landmark) drawLandmark(ctx, screen, tile, size, time);
     }
 
@@ -4427,6 +4556,45 @@ export class Renderer {
         selected: options.foremanSelected,
         hint: !options.foremanSelected && game.elapsed < 26 && foreman.state === "idle",
       });
+      if (options.foremanSelected && foreman.state !== "down") {
+        ctx.save();
+        ctx.translate(foremanScreen.x, foremanScreen.y - size * 0.98);
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = "rgba(54, 37, 22, .76)";
+          ctx.beginPath();
+          ctx.arc(side * size * 0.17, 0, size * 0.115, 0, TAU);
+          ctx.fill();
+          ctx.strokeStyle = side < 0 ? "rgba(240, 196, 108, .75)" : "rgba(240, 120, 82, .78)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          if (side < 0) {
+            ctx.fillStyle = "#edc475";
+            ctx.beginPath();
+            for (let index = 0; index < 6; index += 1) {
+              const angle = -Math.PI / 2 + index * (TAU / 6);
+              const x = side * size * 0.17 + Math.cos(angle) * size * 0.052;
+              const y = Math.sin(angle) * size * 0.052;
+              if (index === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = "#f08b62";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(side * size * 0.17, 0, size * 0.048, 0, TAU);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(side * size * 0.17 - size * 0.075, 0);
+            ctx.lineTo(side * size * 0.17 + size * 0.075, 0);
+            ctx.moveTo(side * size * 0.17, -size * 0.075);
+            ctx.lineTo(side * size * 0.17, size * 0.075);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
     }
 
     for (const unit of game.units) {
@@ -4539,6 +4707,25 @@ export class Renderer {
       const screen = this.worldToScreen(wasp.aq, wasp.ar);
       if (screen.x < -size || screen.x > width + size || screen.y < -size || screen.y > height + size) continue;
       drawWasp(ctx, screen, size, time, wasp);
+    }
+
+    if (game.combatFocus) {
+      const target = game.combatFocus.type === "enemy"
+        ? game.enemies.find((enemy) => enemy.id === game.combatFocus.id)
+        : game.enemyNests.find((nest) => nest.id === game.combatFocus.id);
+      if (target) {
+        const point = game.combatFocus.type === "enemy"
+          ? this.worldToScreen(target.aq, target.ar)
+          : this.worldToScreen(target.q, target.r);
+        drawCombatFocus(
+          ctx,
+          point,
+          size,
+          time,
+          game.combatFocus.remaining,
+          game.combatFocus.type,
+        );
+      }
     }
 
     for (const projectile of game.projectiles) {

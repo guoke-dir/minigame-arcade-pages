@@ -1,4 +1,4 @@
-const CACHE = "iron-sprout-v20";
+const CACHE = "iron-sprout-v21";
 const FILES = [
   "./",
   "./index.html",

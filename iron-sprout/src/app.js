@@ -12,12 +12,14 @@ import {
   placeSupport,
   placeTurret,
   resourceCap,
+  setCombatFocus,
+  setHarvestFocus,
   startProbe,
   supportReason,
   tick,
   turretReason,
-} from "./engine.js?v=20";
-import { CONTRACTS, LANDMARKS, UNLOCKS, WEATHERS, WORLD_EVENTS } from "./content.js?v=20";
+} from "./engine.js?v=21";
+import { CONTRACTS, LANDMARKS, UNLOCKS, WEATHERS, WORLD_EVENTS } from "./content.js?v=21";
 import {
   META_KEY,
   contractProgress,
@@ -27,11 +29,11 @@ import {
   settleMeta,
   startRun,
   unlockedIds,
-} from "./meta.js?v=20";
-import { clearSave, getStorage, loadGameDetails, saveGame } from "./storage.js?v=20";
-import { Renderer } from "./render.js?v=20";
-import { Sound } from "./audio.js?v=20";
-import { AdaptiveQuality, detectDeviceProfile } from "./device.js?v=20";
+} from "./meta.js?v=21";
+import { clearSave, getStorage, loadGameDetails, saveGame } from "./storage.js?v=21";
+import { Renderer } from "./render.js?v=21";
+import { Sound } from "./audio.js?v=21";
+import { AdaptiveQuality, detectDeviceProfile } from "./device.js?v=21";
 
 const canvas = document.querySelector("#board");
 const toolButtons = [...document.querySelectorAll(".tool[data-tool]")];
@@ -156,6 +158,8 @@ function updateHud() {
     game.turrets.length,
     game.wasps.length,
     game.wasps.map((wasp) => `${wasp.state}${wasp.charge}`).join("."),
+    game.harvestFocus?.key || "-",
+    game.combatFocus ? `${game.combatFocus.type}${game.combatFocus.id}${Math.ceil(game.combatFocus.remaining)}` : "-",
     game.enemies.length,
     game.enemyNests.length,
     game.coreHp,
@@ -269,11 +273,18 @@ function updateHud() {
           : foremanSelected
             ? "已选中"
             : "待命";
+  const harvestFocusText = game.harvestFocus
+    ? `采集优先 ${game.harvestFocus.type} 位于 ${game.harvestFocus.q},${game.harvestFocus.r}`
+    : "无采集优先";
+  const combatFocusText = game.combatFocus
+    ? `集火${game.combatFocus.type === "nest" ? "敌巢" : "锈虫"}，剩余 ${Math.ceil(game.combatFocus.remaining)} 秒`
+    : "无集火目标";
   canvas.setAttribute(
     "aria-label",
     `锈原地图。铜栓 ${game.resources.bolt}，纤维 ${game.resources.fiber}，电芯 ${game.resources.cell}。` +
       `信标 ${game.beacons.length}，采集蚁 ${game.units.length}，哨戒针 ${game.turrets.length}。` +
       `蜂哨台 ${waspHives}，巡哨蜂 ${game.wasps.length}，${waspCharge}。` +
+      `${harvestFocusText}；${combatFocusText}。` +
       `锈虫 ${game.enemies.length}，未清除敌巢 ${game.enemyNests.length}。` +
       `工长${foremanState}，耐久 ${game.foreman.hp}/${game.foreman.maxHp}。${outcomeText}`,
   );
@@ -444,7 +455,7 @@ function setForemanSelected(value) {
   });
   hudSignature = "";
   if (foremanSelected && !wasSelected) {
-    live.textContent = "工长已选中，点按已揭开的地块下达移动命令";
+    live.textContent = "工长已选中，点锈虫或敌巢集火，点资源设为采集优先，点空地移动";
   } else if (!foremanSelected && wasSelected) {
     live.textContent = "已退出工长指挥";
   }
@@ -587,6 +598,30 @@ function reject(reason) {
   if (reason === "cost") showCostToast(COSTS[selectedSupport] || COSTS[selectedTool] || COSTS.beacon);
 }
 
+function combatTargetAt(point) {
+  if (!point) return null;
+  let best = null;
+  let bestDistance = Infinity;
+  for (const enemy of game.enemies) {
+    const screen = renderer.worldToScreen(enemy.aq, enemy.ar);
+    const d = Math.hypot(point.x - screen.x, point.y - screen.y);
+    if (d <= renderer.size * 0.58 && d < bestDistance) {
+      best = { type: "enemy", id: enemy.id, target: enemy };
+      bestDistance = d;
+    }
+  }
+  if (best) return best;
+  for (const nest of game.enemyNests) {
+    const screen = renderer.worldToScreen(nest.q, nest.r);
+    const d = Math.hypot(point.x - screen.x, point.y - screen.y);
+    if (d <= renderer.size * 0.94 && d < bestDistance) {
+      best = { type: "nest", id: nest.id, target: nest };
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
 function handleTile(tile, point = null) {
   if (!tile || paused || choosingContract || game.outcome) return;
   const worldTile = game.world.get(tile.q, tile.r);
@@ -606,6 +641,41 @@ function handleTile(tile, point = null) {
     }
   }
   if (foremanSelected) {
+    const combatTarget = combatTargetAt(point);
+    if (combatTarget) {
+      const result = setCombatFocus(game, combatTarget.type, combatTarget.id);
+      if (!result.ok) {
+        live.textContent = result.reason === "burrow"
+          ? "钻地中的锈虫无法标记"
+          : "这个目标已经无法标记";
+        sound.play("rejected");
+        return;
+      }
+      live.textContent = combatTarget.type === "nest"
+        ? "敌巢已设为集火目标，持续六秒"
+        : "锈虫已设为集火目标，持续六秒";
+      hudSignature = "";
+      updateHud();
+      saveNow();
+      return;
+    }
+    if (worldTile.resource) {
+      const result = setHarvestFocus(game, worldTile.q, worldTile.r);
+      if (!result.ok) {
+        live.textContent = result.reason === "depleted"
+          ? "这个资源节点已经枯竭"
+          : "只能标记已揭开的资源节点";
+        sound.play("rejected");
+        return;
+      }
+      live.textContent = result.cleared
+        ? "已取消采集优先"
+        : "已标记采集优先，自动机会优先前往";
+      hudSignature = "";
+      updateHud();
+      saveNow();
+      return;
+    }
     const result = orderForeman(game, tile.q, tile.r);
     if (!result.ok) {
       live.textContent = result.reason === "down"
@@ -923,6 +993,34 @@ function handleEvents() {
       showWorldEvent("foreman", "工长已复工", 2400);
     } else if (event.type === "foremanUnavailable") {
       sound.play("rejected");
+    } else if (event.type === "harvestFocus") {
+      if (event.cleared) {
+        live.textContent = event.reason === "lost"
+          ? "采集优先节点已不可用，标记解除"
+          : "已取消采集优先";
+        sound.play("ui");
+      } else {
+        showWorldEvent(event.resource, "采集优先已标记", 1800);
+        live.textContent = "采集优先已标记";
+        sound.play("command");
+      }
+      hudSignature = "";
+      updateHud();
+      saveNow();
+    } else if (event.type === "combatFocus") {
+      if (event.cleared) {
+        live.textContent = event.reason === "expired"
+          ? "集火标记已结束"
+          : "集火目标已消失";
+        sound.play("ui");
+      } else {
+        showWorldEvent("target", event.targetType === "nest" ? "敌巢集火" : "锈虫集火", 1600);
+        live.textContent = "集火目标已标记，持续六秒";
+        sound.play("command");
+      }
+      hudSignature = "";
+      updateHud();
+      saveNow();
     } else if (event.type === "waspHatch") {
       sound.play("wasp");
       live.textContent = "蜂哨台架设完成，巡哨蜂开始巡防";

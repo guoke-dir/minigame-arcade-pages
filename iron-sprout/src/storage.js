@@ -1,4 +1,4 @@
-import { SAVE_VERSION, deserialize, serialize } from "./engine.js?v=20";
+import { SAVE_VERSION, deserialize, serialize } from "./engine.js?v=21";
 
 export const SAVE_KEY = "iron-sprout.save.v1";
 export const SAVE_BACKUP_KEY = "iron-sprout.save.backup.v1";

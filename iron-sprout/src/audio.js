@@ -121,6 +121,9 @@ export class Sound {
       this.tone({ frequency: 210, endFrequency: 340, duration: 0.12, type: "sawtooth", volume: 0.018 });
       this.tone({ frequency: 520, endFrequency: 610, duration: 0.13, type: "triangle", volume: 0.026, delay: 0.08 });
       this.noiseBurst({ duration: 0.1, volume: 0.013, frequency: 1800 });
+    } else if (kind === "command") {
+      this.tone({ frequency: 490, endFrequency: 740, duration: 0.07, type: "triangle", volume: 0.035 });
+      this.tone({ frequency: 980, endFrequency: 1180, duration: 0.06, type: "sine", volume: 0.022, delay: 0.07 });
     } else if (kind === "sting") {
       this.tone({ frequency: 1320, endFrequency: 760, duration: 0.055, type: "triangle", volume: 0.022 });
       this.noiseBurst({ duration: 0.035, volume: 0.014, frequency: 2800 });
