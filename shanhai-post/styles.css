@@ -344,6 +344,16 @@ button:focus-visible,
   display: none;
 }
 
+.game-shell.is-assessing .map-stage {
+  display: none;
+}
+
+.game-shell.is-assessing .sheet {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 0;
+}
+
 .game-shell.is-ended .sheet {
   flex: 1 1 auto;
   min-height: 0;

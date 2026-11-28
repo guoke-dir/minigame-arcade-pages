@@ -164,6 +164,16 @@
       <path d="m29 37 10-10 3 3-10 10Z" fill="#d9b56b" stroke="#3b291c" stroke-width="2" stroke-linejoin="round"/>
       <path d="m36 27 3-5 4 2-3 5" fill="none" stroke="#3b291c" stroke-width="2.2" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="icon-wasp" viewBox="0 0 48 48">
+      <path d="M22 18C11 12 6 15 8 21c2 5 8 6 15 4M26 18c11-6 16-3 14 3-2 5-8 6-15 4" fill="#d9cf9b" fill-opacity=".5" stroke="#c9b577" stroke-width="1.5"/>
+      <ellipse cx="18" cy="27" rx="8" ry="6.5" fill="#d7ab55" stroke="#3b291c" stroke-width="2"/>
+      <path d="M16 21v12M20 21v12M14 23v8M22 23v8" stroke="#5b3a1e" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="28" cy="26" rx="5.5" ry="5" fill="#7d9a72" stroke="#3b291c" stroke-width="2"/>
+      <circle cx="34" cy="25" r="4.2" fill="#c79a50" stroke="#3b291c" stroke-width="2"/>
+      <circle cx="35" cy="24" r="1.6" fill="#ff7954"/>
+      <path d="M37 26 43 30M24 30l-3 7M31 29l2 7" fill="none" stroke="#3b291c" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M11 26h-4" stroke="#3b291c" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
     <symbol id="icon-clear" viewBox="0 0 48 48">
       <circle cx="24" cy="24" r="8" fill="#e8c77d" stroke="#3b291c" stroke-width="2.2"/>
       <path d="M24 5v7M24 36v7M5 24h7M36 24h7M10.6 10.6l5 5M32.4 32.4l5 5M37.4 10.6l-5 5M15.6 32.4l-5 5" stroke="#3b291c" stroke-width="3" stroke-linecap="round"/>
@@ -359,6 +369,16 @@
             <svg viewBox="0 0 48 48" data-cost-type="cell"><use href="#icon-cell"></use></svg><b>1</b>
           </span>
         </button>
+        <button class="build-card" data-support="wasp" type="button" aria-label="蜂哨台：最多两座，每座放出会追击锈虫的巡哨蜂，消耗两个铜栓、一个纤维和一个电芯">
+          <span class="build-status" aria-hidden="true"><i></i><i></i></span>
+          <svg class="build-glyph" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-wasp"></use></svg>
+          <span class="build-signal signal-swarm" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="build-cost" aria-hidden="true">
+            <svg viewBox="0 0 48 48" data-cost-type="bolt"><use href="#icon-bolt"></use></svg><b>2</b>
+            <svg viewBox="0 0 48 48" data-cost-type="fiber"><use href="#icon-fiber"></use></svg><b>1</b>
+            <svg viewBox="0 0 48 48" data-cost-type="cell"><use href="#icon-cell"></use></svg><b>1</b>
+          </span>
+        </button>
         <button class="build-card core-card" data-support="core" type="button" aria-label="巢核升级：仅一次，点击巢核施放，提高巢核耐久上限，消耗三个铜栓、两个纤维和一个电芯">
           <span class="build-status" aria-hidden="true"><i></i></span>
           <svg class="build-glyph" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-core"></use></svg>
@@ -551,6 +571,6 @@
   </main>
 
   <noscript><p class="noscript">需要启用 JavaScript 才能游玩。</p></noscript>
-  <script type="module" src="src/app.js?v=19"></script>
+  <script type="module" src="src/app.js?v=20"></script>
 </body>
 </html>

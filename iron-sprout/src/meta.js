@@ -1,6 +1,6 @@
-import { createGame, resourceCap } from "./engine.js?v=19";
-import { CONTRACTS, CONTRACT_ORDER, UNLOCKS } from "./content.js?v=19";
-import { WORLD_SEED } from "./world.js?v=19";
+import { createGame, resourceCap } from "./engine.js?v=20";
+import { CONTRACTS, CONTRACT_ORDER, UNLOCKS } from "./content.js?v=20";
+import { WORLD_SEED } from "./world.js?v=20";
 
 export const META_KEY = "iron-sprout.meta.v1";
 

@@ -117,6 +117,13 @@ export class Sound {
     } else if (kind === "shot") {
       this.tone({ frequency: 1180, endFrequency: 420, duration: 0.07, type: "square", volume: 0.026 });
       this.noiseBurst({ duration: 0.05, volume: 0.02, frequency: 2100 });
+    } else if (kind === "wasp") {
+      this.tone({ frequency: 210, endFrequency: 340, duration: 0.12, type: "sawtooth", volume: 0.018 });
+      this.tone({ frequency: 520, endFrequency: 610, duration: 0.13, type: "triangle", volume: 0.026, delay: 0.08 });
+      this.noiseBurst({ duration: 0.1, volume: 0.013, frequency: 1800 });
+    } else if (kind === "sting") {
+      this.tone({ frequency: 1320, endFrequency: 760, duration: 0.055, type: "triangle", volume: 0.022 });
+      this.noiseBurst({ duration: 0.035, volume: 0.014, frequency: 2800 });
     } else if (kind === "hit") {
       this.noiseBurst({ duration: 0.1, volume: 0.03, frequency: 620 });
       this.tone({ frequency: 230, endFrequency: 130, duration: 0.08, type: "triangle", volume: 0.03 });

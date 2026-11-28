@@ -16,8 +16,8 @@ import {
   supportReason,
   tick,
   turretReason,
-} from "./engine.js?v=19";
-import { CONTRACTS, LANDMARKS, UNLOCKS, WEATHERS, WORLD_EVENTS } from "./content.js?v=19";
+} from "./engine.js?v=20";
+import { CONTRACTS, LANDMARKS, UNLOCKS, WEATHERS, WORLD_EVENTS } from "./content.js?v=20";
 import {
   META_KEY,
   contractProgress,
@@ -27,11 +27,11 @@ import {
   settleMeta,
   startRun,
   unlockedIds,
-} from "./meta.js?v=19";
-import { clearSave, getStorage, loadGameDetails, saveGame } from "./storage.js?v=19";
-import { Renderer } from "./render.js?v=19";
-import { Sound } from "./audio.js?v=19";
-import { AdaptiveQuality, detectDeviceProfile } from "./device.js?v=19";
+} from "./meta.js?v=20";
+import { clearSave, getStorage, loadGameDetails, saveGame } from "./storage.js?v=20";
+import { Renderer } from "./render.js?v=20";
+import { Sound } from "./audio.js?v=20";
+import { AdaptiveQuality, detectDeviceProfile } from "./device.js?v=20";
 
 const canvas = document.querySelector("#board");
 const toolButtons = [...document.querySelectorAll(".tool[data-tool]")];
@@ -143,7 +143,7 @@ function saveNow() {
 
 function updateHud() {
   const cap = resourceCap(game);
-  const supportSignature = ["repair", "decoy", "converter", "storage", "pylon"]
+  const supportSignature = ["repair", "decoy", "converter", "storage", "pylon", "wasp"]
     .map((kind) => `${kind}${game.support.filter((structure) => structure.kind === kind).length}`)
     .join(",");
   const signature = [
@@ -154,6 +154,8 @@ function updateHud() {
     game.beacons.length,
     game.units.length,
     game.turrets.length,
+    game.wasps.length,
+    game.wasps.map((wasp) => `${wasp.state}${wasp.charge}`).join("."),
     game.enemies.length,
     game.enemyNests.length,
     game.coreHp,
@@ -250,6 +252,12 @@ function updateHud() {
   fogWasReady = fogReady;
   document.body.dataset.tutorial = game.tutorial;
   const outcomeText = game.outcome === "victory" ? "锈巢已清除" : game.outcome === "defeat" ? "巢核失守" : "";
+  const waspHives = game.support.filter((structure) => structure.kind === "wasp").length;
+  const waspCharge = game.wasps.length
+    ? game.wasps
+      .map((wasp) => `${wasp.charge}/${wasp.maxCharge}${wasp.state === "recharge" ? "充能中" : "随时出击"}`)
+      .join("，")
+    : "无";
   const foremanState = game.foreman.state === "moving"
     ? "移动中"
     : game.foreman.state === "attacking"
@@ -265,6 +273,7 @@ function updateHud() {
     "aria-label",
     `锈原地图。铜栓 ${game.resources.bolt}，纤维 ${game.resources.fiber}，电芯 ${game.resources.cell}。` +
       `信标 ${game.beacons.length}，采集蚁 ${game.units.length}，哨戒针 ${game.turrets.length}。` +
+      `蜂哨台 ${waspHives}，巡哨蜂 ${game.wasps.length}，${waspCharge}。` +
       `锈虫 ${game.enemies.length}，未清除敌巢 ${game.enemyNests.length}。` +
       `工长${foremanState}，耐久 ${game.foreman.hp}/${game.foreman.maxHp}。${outcomeText}`,
   );
@@ -634,7 +643,9 @@ function handleTile(tile, point = null) {
       document.body.dataset.tool = "beacon";
       live.textContent = "巢核已升级，耐久上限提高";
     } else {
-      live.textContent = "工程建筑已放置";
+      live.textContent = selectedSupport === "wasp"
+        ? "蜂哨台已架设，巡哨蜂开始巡防"
+        : "工程建筑已放置";
     }
     hudSignature = "";
     saveNow();
@@ -862,7 +873,9 @@ function handleEvents() {
       live.textContent = "一座哨戒针被锈虱破坏";
     } else if (event.type === "supportLost") {
       sound.play("loss");
-      live.textContent = "一座工程建筑被锈虫破坏";
+      live.textContent = event.kind === "wasp"
+        ? "蜂哨台被锈虫破坏，巡哨蜂已失去归巢点"
+        : "一座工程建筑被锈虫破坏";
       hudSignature = "";
       updateHud();
       saveNow();
@@ -910,6 +923,22 @@ function handleEvents() {
       showWorldEvent("foreman", "工长已复工", 2400);
     } else if (event.type === "foremanUnavailable") {
       sound.play("rejected");
+    } else if (event.type === "waspHatch") {
+      sound.play("wasp");
+      live.textContent = "蜂哨台架设完成，巡哨蜂开始巡防";
+      hudSignature = "";
+      updateHud();
+      saveNow();
+    } else if (event.type === "waspSting") {
+      sound.play("sting");
+    } else if (event.type === "waspRecharge") {
+      sound.play("wasp");
+      showWorldEvent("wasp", "巡哨蜂回巢充能", 1500);
+      live.textContent = "巡哨蜂蜇刺耗尽，回巢充能";
+    } else if (event.type === "waspReady") {
+      sound.play("ui");
+      showWorldEvent("wasp", "巡哨蜂充能完毕", 1400);
+      live.textContent = "巡哨蜂充能完毕，恢复巡防";
     } else if (event.type === "enemyKilled") {
       sound.play("hit");
     } else if (event.type === "rejected") {

@@ -1,11 +1,11 @@
-import { distance, keyOf, roundAxial } from "./hex.js?v=19";
-import { createWorld, isFogEdge, random01, WORLD_SEED } from "./world.js?v=19";
+import { distance, keyOf, roundAxial } from "./hex.js?v=20";
+import { createWorld, isFogEdge, random01, WORLD_SEED } from "./world.js?v=20";
 import {
   WEATHER_ORDER,
   WEATHERS,
   WORLD_EVENT_ORDER,
   WORLD_EVENTS,
-} from "./content.js?v=19";
+} from "./content.js?v=20";
 
 export const SAVE_VERSION = 1;
 export const BEACON_RANGE = 2;
@@ -1326,6 +1326,119 @@ function updateSupports(game, dt) {
   }
 }
 
+function waspThreatPriority(enemy) {
+  if (enemy.kind === "spitter") return 0;
+  if (enemy.kind === "burrower") return 1;
+  if (enemy.kind === "swarm") return 2;
+  return 3;
+}
+
+function waspHoverPoint(wasp, hive, time) {
+  const angle = wasp.orbit + time * 0.72;
+  return {
+    q: hive.q + Math.cos(angle) * 0.5,
+    r: hive.r + Math.sin(angle) * 0.34,
+  };
+}
+
+function moveWaspToward(wasp, q, r, dt, speed = WASP_SPEED) {
+  const dq = q - wasp.aq;
+  const dr = r - wasp.ar;
+  const distanceToGoal = Math.hypot(dq, dr);
+  if (distanceToGoal < 0.001) return 0;
+  const step = Math.min(distanceToGoal, speed * dt);
+  wasp.aq += (dq / distanceToGoal) * step;
+  wasp.ar += (dr / distanceToGoal) * step;
+  wasp.heading = Math.atan2(dr, dq);
+  return distanceToGoal - step;
+}
+
+function findWaspTarget(game, hive) {
+  let target = null;
+  let bestPriority = Infinity;
+  let bestDistance = Infinity;
+  for (const enemy of game.enemies) {
+    if (enemy.state === "burrowing") continue;
+    const d = distance(hive, enemyCell(enemy));
+    if (d > WASP_RANGE) continue;
+    const priority = waspThreatPriority(enemy);
+    if (priority < bestPriority || (priority === bestPriority && d < bestDistance)) {
+      target = enemy;
+      bestPriority = priority;
+      bestDistance = d;
+    }
+  }
+  return target;
+}
+
+function updateWasps(game, dt) {
+  for (const wasp of [...game.wasps]) {
+    const hive = game.support.find((structure) => structure.id === wasp.hiveId && structure.kind === "wasp");
+    if (!hive) {
+      game.wasps = game.wasps.filter((entry) => entry !== wasp);
+      continue;
+    }
+    wasp.cooldown = Math.max(0, wasp.cooldown - dt);
+    if (wasp.state === "recharge") {
+      const remaining = moveWaspToward(wasp, hive.q, hive.r, dt, WASP_SPEED * 1.12);
+      if (remaining > 0.08) continue;
+      wasp.timer = Math.max(0, wasp.timer - dt);
+      if (wasp.timer <= 0) {
+        wasp.charge = wasp.maxCharge;
+        wasp.state = "patrol";
+        wasp.cooldown = 0.2;
+        wasp.targetId = null;
+        addFx(game, { type: "waspReady", q: hive.q, r: hive.r, duration: 0.75 });
+        emit(game, { type: "waspReady", id: wasp.id });
+      }
+      continue;
+    }
+
+    let target = game.enemies.find((enemy) => enemy.id === wasp.targetId);
+    if (
+      target &&
+      (target.state === "burrowing" ||
+        !game.enemies.includes(target) ||
+        distance(hive, enemyCell(target)) > WASP_RANGE + 0.35)
+    ) {
+      target = null;
+      wasp.targetId = null;
+    }
+    if (!target) target = findWaspTarget(game, hive);
+
+    if (!target) {
+      wasp.state = "patrol";
+      wasp.targetId = null;
+      const hover = waspHoverPoint(wasp, hive, game.elapsed);
+      moveWaspToward(wasp, hover.q, hover.r, dt, 1.8);
+      continue;
+    }
+
+    wasp.state = "hunt";
+    if (wasp.targetId !== target.id) {
+      wasp.targetId = target.id;
+      emit(game, { type: "waspLock", id: wasp.id, enemyId: target.id });
+    }
+    const remaining = moveWaspToward(wasp, target.aq, target.ar, dt);
+    if (remaining > WASP_STING_RANGE || wasp.cooldown > 0) continue;
+
+    const targetCell = enemyCell(target);
+    wasp.cooldown = WASP_INTERVAL * weaponWeatherCooldown(game);
+    wasp.charge = Math.max(0, wasp.charge - 1);
+    target.hp -= 1;
+    addFx(game, { type: "waspSting", q: targetCell.q, r: targetCell.r, duration: 0.32 });
+    emit(game, { type: "waspSting", id: wasp.id, enemyId: target.id });
+    if (target.hp <= 0) killEnemy(game, target);
+    if (wasp.charge <= 0) {
+      wasp.state = "recharge";
+      wasp.timer = WASP_RELOAD_TIME;
+      wasp.targetId = null;
+      addFx(game, { type: "waspRecharge", q: wasp.aq, r: wasp.ar, duration: 0.75 });
+      emit(game, { type: "waspRecharge", id: wasp.id, hiveId: hive.id });
+    }
+  }
+}
+
 function updateEnemy(game, enemy, dt) {
   if (enemy.state === "burrowing") {
     const stats = enemyStats(enemy);
@@ -1714,6 +1827,7 @@ export function tick(game, dt) {
   updateSupports(game, safeDt);
   updateForeman(game, safeDt);
   updateGuards(game, safeDt);
+  updateWasps(game, safeDt);
   updateEnemies(game, safeDt);
   updateProjectiles(game, safeDt);
   updateTurrets(game, safeDt);
@@ -1793,6 +1907,15 @@ export function serialize(game) {
       hp,
       maxHp,
       shield,
+    })),
+    wasps: game.wasps.map((wasp) => ({
+      id: wasp.id,
+      hiveId: wasp.hiveId,
+      aq: Number(wasp.aq.toFixed(3)),
+      ar: Number(wasp.ar.toFixed(3)),
+      charge: safeInt(wasp.charge, 0, 0, WASP_CHARGE),
+      state: wasp.state === "recharge" ? "recharge" : "patrol",
+      timer: Math.max(0, Number(wasp.timer) || 0),
     })),
     enemyNests: game.enemyNests.map(({ id, q, r, hp, maxHp, timer, variant, spawnCount }) => ({
       id,
@@ -1977,6 +2100,47 @@ export function deserialize(raw, seed = WORLD_SEED) {
         shield: safeInt(saved.shield, 0, 0, 1),
       });
     }
+  }
+
+  const loadedHives = game.support.filter((structure) => structure.kind === "wasp");
+  if (Array.isArray(data.wasps)) {
+    const hiveIds = new Set();
+    const waspIds = new Set();
+    for (const saved of data.wasps.slice(0, 4)) {
+      const hiveId = safeInt(saved.hiveId, -1, -1);
+      const hive = loadedHives.find((structure) => structure.id === hiveId);
+      if (!hive || hiveIds.has(hiveId)) continue;
+      const id = safeInt(saved.id, game.nextId++, 1);
+      if (waspIds.has(id)) continue;
+      const aq = Number(saved.aq);
+      const ar = Number(saved.ar);
+      const recharge = saved.state === "recharge";
+      const charge = recharge
+        ? 0
+        : safeInt(saved.charge, WASP_CHARGE, 1, WASP_CHARGE);
+      hiveIds.add(hiveId);
+      waspIds.add(id);
+      game.wasps.push({
+        id,
+        hiveId,
+        aq: Number.isFinite(aq) ? Math.max(-80, Math.min(80, aq)) : hive.q + 0.2,
+        ar: Number.isFinite(ar) ? Math.max(-80, Math.min(80, ar)) : hive.r - 0.12,
+        charge,
+        maxCharge: WASP_CHARGE,
+        state: recharge ? "recharge" : "patrol",
+        timer: recharge
+          ? Math.max(0.05, Math.min(WASP_RELOAD_TIME, Number(saved.timer) || 0))
+          : 0,
+        cooldown: 0.3,
+        targetId: null,
+        heading: -0.7,
+        orbit: (id * 1.7) % (Math.PI * 2),
+      });
+    }
+  }
+  for (const hive of loadedHives) {
+    if (game.wasps.some((wasp) => wasp.hiveId === hive.id)) continue;
+    spawnWaspForHive(game, hive);
   }
   const loadedCap = resourceCap(game);
   for (const type of RESOURCE_TYPES) {
@@ -2226,6 +2390,7 @@ export function deserialize(raw, seed = WORLD_SEED) {
     ...game.guards.map((entry) => entry.id),
     ...game.turrets.map((entry) => entry.id),
     ...game.support.map((entry) => entry.id),
+    ...game.wasps.map((entry) => entry.id),
     ...game.enemyNests.map((entry) => entry.id),
     ...game.enemies.map((entry) => entry.id),
     safeInt(data.nextId, 1, 1),

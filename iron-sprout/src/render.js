@@ -1,5 +1,5 @@
-import { hexToPixel, pixelToHex, corners } from "./hex.js?v=19";
-import { BIOMES } from "./content.js?v=19";
+import { hexToPixel, pixelToHex, corners } from "./hex.js?v=20";
+import { BIOMES } from "./content.js?v=20";
 
 const TAU = Math.PI * 2;
 
@@ -2401,6 +2401,77 @@ function drawSupport(ctx, screen, size, time, structure, ghost = false) {
       ctx.arc(Math.cos(angle) * s * 0.34, -s * 0.02 + Math.sin(angle) * s * 0.18, s * 0.014, 0, TAU);
       ctx.fill();
     }
+  } else if (kind === "wasp") {
+    ctx.fillStyle = "#4b331f";
+    ctx.beginPath();
+    ctx.ellipse(0, s * 0.31, s * 0.48, s * 0.14, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = "#8c6b40";
+    roundRect(ctx, -s * 0.38, s * 0.18, s * 0.76, s * 0.15, s * 0.035);
+    ctx.fill();
+    ctx.strokeStyle = "#382416";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    const hive = ctx.createLinearGradient(-s * 0.27, -s * 0.28, s * 0.3, s * 0.2);
+    hive.addColorStop(0, "#dfbd76");
+    hive.addColorStop(0.42, "#a97c42");
+    hive.addColorStop(1, "#5e4024");
+    ctx.fillStyle = hive;
+    roundRect(ctx, -s * 0.27, -s * 0.22, s * 0.54, s * 0.43, s * 0.08);
+    ctx.fill();
+    ctx.strokeStyle = "#382416";
+    ctx.lineWidth = Math.max(1.3, s * 0.035);
+    ctx.stroke();
+    ctx.fillStyle = "#2e4c42";
+    roundRect(ctx, -s * 0.18, -s * 0.12, s * 0.36, s * 0.24, s * 0.045);
+    ctx.fill();
+    ctx.strokeStyle = "#d8b26a";
+    ctx.lineWidth = Math.max(0.8, s * 0.014);
+    for (let row = 0; row < 2; row += 1) {
+      for (let column = 0; column < 3; column += 1) {
+        const x = -s * 0.115 + column * s * 0.115;
+        const y = -s * 0.035 + row * s * 0.105;
+        ctx.beginPath();
+        for (let point = 0; point < 6; point += 1) {
+          const angle = point * (TAU / 6) - Math.PI / 6;
+          const px = x + Math.cos(angle) * s * 0.045;
+          const py = y + Math.sin(angle) * s * 0.045;
+          if (point === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+    ctx.save();
+    ctx.translate(0, -s * 0.25);
+    ctx.rotate(time * 0.75 + (structure.id || 0));
+    ctx.strokeStyle = "rgba(255, 211, 126, .62)";
+    ctx.lineWidth = Math.max(0.8, s * 0.018);
+    for (let index = 0; index < 3; index += 1) {
+      const angle = index * (TAU / 3);
+      ctx.beginPath();
+      ctx.arc(Math.cos(angle) * s * 0.1, Math.sin(angle) * s * 0.1, s * 0.07, angle, angle + 1.4);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = "#ffd38a";
+    ctx.shadowColor = "#ffb95a";
+    ctx.shadowBlur = s * 0.16 * pulse;
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.27, s * 0.035, 0, TAU);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#c69852";
+    roundRect(ctx, -s * 0.27, s * 0.14, s * 0.54, s * 0.065, s * 0.018);
+    ctx.fill();
+    ctx.strokeStyle = "#3b2718";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    for (let index = 0; index < 4; index += 1) {
+      drawRivet(ctx, -s * 0.22 + index * s * 0.15, s * 0.09, s * 0.014, "rgba(64, 40, 21, .76)");
+    }
   }
   ctx.restore();
 
@@ -2487,6 +2558,166 @@ function drawGuard(ctx, screen, size, time, guard, aim, engaged) {
   if (guard.hp < guard.maxHp) {
     drawHealthPips(ctx, screen.x, screen.y - s * 0.72, guard.hp, guard.maxHp, "#f0c77f", 3);
   }
+}
+
+function drawWasp(ctx, screen, size, time, wasp) {
+  const s = size * 0.62;
+  const hunting = wasp.state === "hunt";
+  const recharging = wasp.state === "recharge";
+  const heading = Number.isFinite(wasp.heading) ? wasp.heading : -0.7;
+  const bob = Math.sin(time * (hunting ? 12 : 4.2) + wasp.id) * s * 0.055;
+  const flutter = Math.sin(time * 38 + wasp.id * 2.1);
+  const wingLift = 0.18 + Math.abs(flutter) * 0.2;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(28, 17, 9, .3)";
+  ctx.beginPath();
+  ctx.ellipse(screen.x + s * 0.12, screen.y + size * 0.28, s * 0.3, s * 0.11, 0, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(screen.x, screen.y - size * 0.32 + bob);
+  ctx.rotate(heading);
+  if (hunting) {
+    ctx.strokeStyle = "rgba(255, 211, 123, .34)";
+    ctx.lineWidth = Math.max(0.8, s * 0.018);
+    ctx.lineCap = "round";
+    for (let index = 0; index < 3; index += 1) {
+      ctx.beginPath();
+      ctx.moveTo(-s * (0.48 + index * 0.12), -s * 0.07 + index * s * 0.06);
+      ctx.lineTo(-s * (0.76 + index * 0.14), -s * 0.07 + index * s * 0.06);
+      ctx.stroke();
+    }
+  }
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.rotate(side * wingLift);
+    const wing = ctx.createLinearGradient(0, 0, -s * 0.18, side * s * 0.42);
+    wing.addColorStop(0, "rgba(245, 234, 192, .72)");
+    wing.addColorStop(0.58, "rgba(205, 205, 166, .38)");
+    wing.addColorStop(1, "rgba(174, 183, 152, .16)");
+    ctx.fillStyle = wing;
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.08, side * s * 0.25, s * 0.27, s * 0.105, side * -0.38, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(94, 66, 34, .55)";
+    ctx.lineWidth = Math.max(0.7, s * 0.014);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(111, 80, 41, .32)";
+    ctx.beginPath();
+    ctx.moveTo(0, side * s * 0.03);
+    ctx.lineTo(-s * 0.18, side * s * 0.35);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.strokeStyle = "#322116";
+  ctx.lineWidth = Math.max(1.2, s * 0.035);
+  ctx.lineCap = "round";
+  for (const side of [-1, 1]) {
+    for (let index = 0; index < 3; index += 1) {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.08 + index * s * 0.08, side * s * 0.1);
+      ctx.lineTo(-s * 0.14 + index * s * 0.08 + flutter * s * 0.02, side * s * 0.22);
+      ctx.stroke();
+    }
+  }
+
+  const abdomen = ctx.createLinearGradient(-s * 0.42, -s * 0.12, s * 0.12, s * 0.14);
+  abdomen.addColorStop(0, "#f0c677");
+  abdomen.addColorStop(0.42, "#bd8940");
+  abdomen.addColorStop(1, "#5d3c20");
+  ctx.fillStyle = abdomen;
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.2, 0, s * 0.3, s * 0.18, 0, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = "#352216";
+  ctx.lineWidth = Math.max(1.1, s * 0.028);
+  ctx.stroke();
+  ctx.strokeStyle = "#4e321c";
+  ctx.lineWidth = Math.max(1.3, s * 0.055);
+  for (let index = 0; index < 3; index += 1) {
+    ctx.beginPath();
+    ctx.moveTo(-s * (0.35 - index * 0.09), -s * 0.14);
+    ctx.lineTo(-s * (0.35 - index * 0.09), s * 0.14);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#3c3022";
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.49, 0);
+  ctx.lineTo(-s * 0.41, -s * 0.05);
+  ctx.lineTo(-s * 0.41, s * 0.05);
+  ctx.closePath();
+  ctx.fill();
+
+  const thorax = ctx.createRadialGradient(0, -s * 0.08, 0, 0, 0, s * 0.22);
+  thorax.addColorStop(0, "#c7d0a8");
+  thorax.addColorStop(0.45, "#789b82");
+  thorax.addColorStop(1, "#355448");
+  ctx.fillStyle = thorax;
+  ctx.beginPath();
+  ctx.ellipse(s * 0.02, 0, s * 0.18, s * 0.16, 0, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = "#322317";
+  ctx.stroke();
+  ctx.strokeStyle = "#e0bf77";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(s * 0.02, 0, s * 0.1, Math.PI * 1.1, Math.PI * 1.8);
+  ctx.stroke();
+
+  ctx.fillStyle = "#c0944e";
+  ctx.beginPath();
+  ctx.arc(s * 0.24, 0, s * 0.12, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = "#352216";
+  ctx.stroke();
+  ctx.fillStyle = recharging ? "#95e2c8" : hunting ? "#ff8058" : "#ffc16e";
+  ctx.shadowColor = ctx.fillStyle;
+  ctx.shadowBlur = s * (hunting ? 0.18 : 0.1);
+  ctx.beginPath();
+  ctx.arc(s * 0.29, -s * 0.025, s * 0.045, 0, TAU);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#3a2718";
+  ctx.lineWidth = Math.max(0.8, s * 0.018);
+  ctx.beginPath();
+  ctx.moveTo(s * 0.32, -s * 0.08);
+  ctx.quadraticCurveTo(s * 0.47, -s * 0.17, s * 0.48, -s * 0.08);
+  ctx.moveTo(s * 0.33, s * 0.07);
+  ctx.quadraticCurveTo(s * 0.45, s * 0.15, s * 0.48, s * 0.09);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(screen.x, screen.y - size * 0.7 + bob);
+  if (recharging) {
+    const total = Math.max(0.01, wasp.maxCharge || 6);
+    const progress = 1 - Math.max(0, Math.min(1, (wasp.timer || 0) / 5));
+    ctx.strokeStyle = "rgba(47, 35, 22, .55)";
+    ctx.lineWidth = Math.max(1.2, s * 0.035);
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.14, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = "#9de4c9";
+    ctx.lineWidth = Math.max(1.2, s * 0.035);
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.14, -Math.PI / 2, -Math.PI / 2 + progress * TAU);
+    ctx.stroke();
+  } else {
+    const charge = Math.max(0, Number(wasp.charge) || 0);
+    const total = Math.max(1, Number(wasp.maxCharge) || 1);
+    const gap = s * 0.055;
+    const start = -((total - 1) * gap) / 2;
+    for (let index = 0; index < total; index += 1) {
+      ctx.fillStyle = index < charge ? "#f2c777" : "rgba(50, 34, 20, .46)";
+      ctx.beginPath();
+      ctx.arc(start + index * gap, 0, s * 0.018, 0, TAU);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 
 function drawForeman(ctx, screen, size, time, foreman, options = {}) {
@@ -2934,6 +3165,80 @@ function drawFx(ctx, fx, screen, size, extra = null) {
       );
       ctx.fill();
     }
+  } else if (fx.type === "waspSting") {
+    ctx.globalAlpha = 1 - progress;
+    ctx.strokeStyle = "#ffd88b";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(screen.x, screen.y - size * 0.26, size * (0.1 + progress * 0.28), 0, TAU);
+    ctx.stroke();
+    ctx.fillStyle = "#f5b95f";
+    for (let index = 0; index < 4; index += 1) {
+      const angle = index * 1.57 + 0.35;
+      ctx.beginPath();
+      ctx.arc(
+        screen.x + Math.cos(angle) * size * (0.1 + progress * 0.24),
+        screen.y - size * 0.26 + Math.sin(angle) * size * (0.1 + progress * 0.16),
+        size * 0.022,
+        0,
+        TAU,
+      );
+      ctx.fill();
+    }
+  } else if (fx.type === "waspHatch") {
+    ctx.globalAlpha = 1 - progress;
+    ctx.strokeStyle = "#f0c777";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([size * 0.07, size * 0.08]);
+    ctx.lineDashOffset = -progress * size * 0.3;
+    ctx.beginPath();
+    ctx.arc(screen.x, screen.y, size * (0.28 + progress * 0.64), 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#eed092";
+    for (let index = 0; index < 6; index += 1) {
+      const angle = index * (TAU / 6);
+      ctx.beginPath();
+      ctx.arc(
+        screen.x + Math.cos(angle) * size * (0.2 + progress * 0.5),
+        screen.y + Math.sin(angle) * size * (0.14 + progress * 0.34),
+        size * 0.025,
+        0,
+        TAU,
+      );
+      ctx.fill();
+    }
+  } else if (fx.type === "waspRecharge" || fx.type === "waspReady") {
+    ctx.globalAlpha = 1 - progress;
+    ctx.strokeStyle = fx.type === "waspReady" ? "#d6f2b5" : "#9fe0c8";
+    ctx.lineWidth = 1.5;
+    for (let index = 0; index < 3; index += 1) {
+      const angle = -Math.PI / 2 + index * (TAU / 3) + progress * 1.5;
+      ctx.beginPath();
+      ctx.arc(
+        screen.x,
+        screen.y - size * 0.22,
+        size * (0.18 + index * 0.09 + progress * 0.12),
+        angle,
+        angle + 1.2,
+      );
+      ctx.stroke();
+    }
+  } else if (fx.type === "waspLost") {
+    ctx.globalAlpha = 1 - progress;
+    ctx.fillStyle = "#ddb269";
+    for (let index = 0; index < 5; index += 1) {
+      const angle = index * 1.37 + 0.2;
+      ctx.beginPath();
+      ctx.arc(
+        screen.x + Math.cos(angle) * size * (0.1 + progress * 0.42),
+        screen.y - size * 0.24 + Math.sin(angle) * size * (0.08 + progress * 0.28),
+        size * 0.022,
+        0,
+        TAU,
+      );
+      ctx.fill();
+    }
   } else if (fx.type === "enemyAttack") {
     ctx.globalAlpha = 1 - progress;
     ctx.strokeStyle = "rgba(255, 106, 67, .8)";
@@ -3354,7 +3659,8 @@ function drawSupportRange(ctx, screen, size, time, range, kind) {
   if (!Number.isFinite(range) || range <= 0) return;
   const radius = size * range;
   const decoy = kind === "decoy";
-  const color = decoy ? "236, 127, 88" : "137, 222, 192";
+  const wasp = kind === "wasp";
+  const color = decoy ? "236, 127, 88" : wasp ? "238, 193, 104" : "137, 222, 192";
   ctx.save();
   const aura = ctx.createRadialGradient(screen.x, screen.y, size * 0.2, screen.x, screen.y, radius);
   aura.addColorStop(0, `rgba(${color}, .13)`);
@@ -3381,6 +3687,16 @@ function drawSupportRange(ctx, screen, size, time, range, kind) {
       ctx.beginPath();
       ctx.arc(x, y, size * 0.025, 0, TAU);
       ctx.fill();
+    }
+  } else if (wasp) {
+    ctx.strokeStyle = `rgba(${color}, .28)`;
+    ctx.lineWidth = 1;
+    for (let index = 0; index < 6; index += 1) {
+      const angle = index * (TAU / 6) + 0.15;
+      ctx.beginPath();
+      ctx.moveTo(screen.x + Math.cos(angle) * size * 0.2, screen.y + Math.sin(angle) * size * 0.2);
+      ctx.lineTo(screen.x + Math.cos(angle) * radius * 0.82, screen.y + Math.sin(angle) * radius * 0.82);
+      ctx.stroke();
     }
   } else {
     ctx.strokeStyle = `rgba(${color}, .28)`;
@@ -4217,6 +4533,12 @@ export class Renderer {
           ctx.restore();
         }
       }
+    }
+
+    for (const wasp of game.wasps) {
+      const screen = this.worldToScreen(wasp.aq, wasp.ar);
+      if (screen.x < -size || screen.x > width + size || screen.y < -size || screen.y > height + size) continue;
+      drawWasp(ctx, screen, size, time, wasp);
     }
 
     for (const projectile of game.projectiles) {

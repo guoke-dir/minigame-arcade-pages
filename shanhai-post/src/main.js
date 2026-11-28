@@ -258,6 +258,10 @@ function render() {
   }
   elements.app.classList.toggle("is-ended", state.ended);
   elements.app.classList.toggle(
+    "is-assessing",
+    !state.ended && view === "assessment",
+  );
+  elements.app.classList.toggle(
     "is-detail",
     !state.ended &&
       ["route", "node", "help", "characters", "assessment"].includes(view),
@@ -439,9 +443,9 @@ function renderBrief() {
           : ""
       }
     </div>
-    ${renderAssessmentStrip()}
     ${renderCharacterEventCard()}
     ${starterGuide}
+    ${renderAssessmentStrip()}
     <div class="brief-actions">
       <div class="mini-stat">
         <span>修路 / 建站</span>
