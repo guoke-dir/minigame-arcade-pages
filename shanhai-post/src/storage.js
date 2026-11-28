@@ -1,4 +1,4 @@
-import { createGame, sanitizeSavedGame, serializeGame } from "./engine.js?v=26";
+import { createGame, sanitizeSavedGame, serializeGame } from "./engine.js?v=27";
 
 export const SAVE_KEY = "shanhai-post.slice.v1";
 

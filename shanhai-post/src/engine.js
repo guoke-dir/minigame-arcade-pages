@@ -749,7 +749,8 @@ export function buildAssessment(state) {
     targets.infrastructure,
     builtRoutes.length + builtStations.length * 2,
   );
-  const penalty = failed * 3 + unfinished;
+  // "未走完"只在七日结束时结算；行进的队伍仍有可能按期到达。
+  const penalty = failed * 3 + (state.ended ? unfinished : 0);
   const score = Math.max(
     0,
     deliveryPoints + reputationPoints + infrastructurePoints - penalty,

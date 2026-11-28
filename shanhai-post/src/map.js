@@ -1,5 +1,5 @@
-import { NODES, ROUTES, STATIONS, TEAM_TYPES } from "./data.js?v=26";
-import { isReachable, routeTravelDays } from "./engine.js?v=26";
+import { NODES, ROUTES, STATIONS, TEAM_TYPES } from "./data.js?v=27";
+import { isReachable, routeTravelDays } from "./engine.js?v=27";
 
 const NS = "http://www.w3.org/2000/svg";
 const WORLD = Object.freeze({ width: 1200, height: 1200 });

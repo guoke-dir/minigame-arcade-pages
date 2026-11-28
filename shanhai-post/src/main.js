@@ -7,7 +7,7 @@ import {
   STATIONS,
   TEAM_TYPES,
   routeBuildSpec,
-} from "./data.js?v=26";
+} from "./data.js?v=27";
 import {
   activeCharacterEvent,
   activeCharacter,
@@ -26,10 +26,10 @@ import {
   reservedFood,
   routeTravelDays,
   travelEstimate,
-} from "./engine.js?v=26";
-import { RouteMap } from "./map.js?v=26";
-import { clearGame, loadGame, saveGame } from "./storage.js?v=26";
-import { playSound, soundMuted, toggleSound, vibrate } from "./audio.js?v=26";
+} from "./engine.js?v=27";
+import { RouteMap } from "./map.js?v=27";
+import { clearGame, loadGame, saveGame } from "./storage.js?v=27";
+import { playSound, soundMuted, toggleSound, vibrate } from "./audio.js?v=27";
 
 const elements = {
   app: document.querySelector("#app"),
