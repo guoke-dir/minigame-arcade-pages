@@ -491,27 +491,29 @@ function renderBrief() {
 
 function renderFoodPlan() {
   const plan = foodPlan(state);
+  const showLesson = state.day === 2;
+  if (!showLesson && !plan.reserved && !plan.waitingCount) return "";
   const status = plan.shortfall
     ? `缺 ${plan.shortfall}`
     : plan.waitingCount
-      ? "可以放行"
-      : "今日无候行";
+      ? "够放行全部"
+      : "暂无待放行";
   return `
     <section class="food-plan" aria-label="粮草安排">
       <div class="food-plan-head">
-        <span>今日粮草</span>
+        <span>粮草怎么走</span>
         <strong>${status}</strong>
       </div>
       <div class="food-plan-stats">
         <span><small>库存</small><strong>${plan.stock}</strong></span>
         <span><small>在途预占</small><strong>${plan.reserved}</strong></span>
         <span><small>可用</small><strong>${plan.available}</strong></span>
-        <span><small>候行 ${plan.waitingCount} 队</small><strong>${plan.waitingNeed}</strong></span>
+        <span><small>候行 ${plan.waitingCount} 队</small><strong>需 ${plan.waitingNeed}</strong></span>
       </div>
       ${
         plan.shortfall
           ? `<p class="food-plan-warning">按当前可用粮，日结放行时还差 ${plan.shortfall} 粮；后队会继续在驿中候行。</p>`
-          : `<p>日结时先为在途队伍保留粮草，抵达后再正式扣除；可用粮会随队伍出发即时变化。</p>`
+          : `<p>接单只锁定路线与粮耗；日结放行时先预占，抵达目的地后才从库存扣除。粮不够的队伍会在山门驿候行。</p>`
       }
     </section>
   `;
