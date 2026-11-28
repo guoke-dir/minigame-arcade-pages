@@ -44,6 +44,7 @@ export const WASP_SPEED = 3.25;
 export const WASP_INTERVAL = 0.62;
 export const WASP_CHARGE = 6;
 export const WASP_RELOAD_TIME = 5;
+export const COMBAT_FOCUS_TIME = 6;
 export const CORE_HP = 8;
 export const CORE_UPGRADE_HP = 4;
 export const WORLD_EVENT_THRESHOLDS = Object.freeze([24, 30, 36, 43, 50, 58]);
@@ -201,6 +202,8 @@ export function createGame(seed = WORLD_SEED) {
       segment: 0,
       progress: 0,
     },
+    harvestFocus: null,
+    combatFocus: null,
     turrets: [],
     support: [],
     wasps: [],

@@ -7,7 +7,7 @@ import {
   STATIONS,
   TEAM_TYPES,
   routeBuildSpec,
-} from "./data.js?v=27";
+} from "./data.js?v=28";
 import {
   activeCharacterEvent,
   activeCharacter,
@@ -26,10 +26,10 @@ import {
   reservedFood,
   routeTravelDays,
   travelEstimate,
-} from "./engine.js?v=27";
-import { RouteMap } from "./map.js?v=27";
-import { clearGame, loadGame, saveGame } from "./storage.js?v=27";
-import { playSound, soundMuted, toggleSound, vibrate } from "./audio.js?v=27";
+} from "./engine.js?v=28";
+import { RouteMap } from "./map.js?v=28";
+import { clearGame, loadGame, saveGame } from "./storage.js?v=28";
+import { playSound, soundMuted, toggleSound, vibrate } from "./audio.js?v=28";
 
 const elements = {
   app: document.querySelector("#app"),
@@ -483,13 +483,12 @@ function renderBrief() {
 
 function renderAssessmentStrip() {
   const assessment = buildAssessment(state);
-  const reputation = Math.max(0, assessment.reputation);
   return `
     <button class="assessment-strip" data-action="assessment" aria-label="打开七日考成，当前 ${assessment.score} 分">
       <span class="assessment-mini-seal" aria-hidden="true">考</span>
       <span class="assessment-strip-copy">
         <strong>七日考成 <small>${assessment.score}/${assessment.maxScore}</small></strong>
-        <span>到货 ${assessment.delivered}/${assessment.targets.delivered} · 信誉 ${reputation}/${assessment.targets.reputation} · 驿路 ${assessment.points.infrastructure}/${assessment.targets.infrastructure}</span>
+        <span>到货 ${assessment.delivered}/${assessment.targets.delivered} · 信誉 ${assessment.reputation}/${assessment.targets.reputation} · 驿路 ${assessment.points.infrastructure}/${assessment.targets.infrastructure}</span>
       </span>
       <span class="assessment-strip-arrow" aria-hidden="true">→</span>
     </button>
@@ -498,7 +497,6 @@ function renderAssessmentStrip() {
 
 function renderAssessment() {
   const assessment = buildAssessment(state);
-  const reputation = Math.max(0, assessment.reputation);
   const nextCopy = assessment.nextGrade
     ? `离${assessment.nextGrade.label}还差 ${assessment.nextGrade.gap} 分。`
     : "已经站上最高一档，试着把三条路都留在图上。";
@@ -527,7 +525,7 @@ function renderAssessment() {
         <i style="--fill:${(assessment.points.delivery / 10) * 100}%"></i>
       </div>
       <div>
-        <span>信誉 ${reputation}</span>
+        <span>信誉 ${assessment.reputation}</span>
         <strong>${assessment.points.reputation}<small> / 8</small></strong>
         <i style="--fill:${(assessment.points.reputation / 8) * 100}%"></i>
       </div>
@@ -1087,7 +1085,7 @@ function renderRecap() {
         <i style="--fill:${(assessment.points.delivery / 10) * 100}%"></i>
       </div>
       <div>
-        <span>信誉 ${Math.max(0, assessment.reputation)}</span>
+        <span>信誉 ${assessment.reputation}</span>
         <strong>${assessment.points.reputation}<small> / 8</small></strong>
         <i style="--fill:${(assessment.points.reputation / 8) * 100}%"></i>
       </div>
