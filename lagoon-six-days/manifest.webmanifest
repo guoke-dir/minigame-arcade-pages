@@ -1,0 +1,71 @@
+{
+  "name": "礁湖六日 · Lagoon in Six Tides",
+  "short_name": "礁湖六日",
+  "description": "画一条潮线，让六户潮间带居民各自呼吸、相遇、活过这一周。80 个潮池、10 个章节，可离线游玩。",
+  "id": "./",
+  "scope": "./",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f3ead6",
+  "theme_color": "#f3ead6",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./store/screenshots/01-title.png",
+      "sizes": "828x1792",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "礁湖六日封面与潮池目录"
+    },
+    {
+      "src": "./store/screenshots/02-game.png",
+      "sizes": "828x1792",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "拖动六日潮线，观察岩池住户"
+    },
+    {
+      "src": "./store/screenshots/06-share.png",
+      "sizes": "828x1792",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "把完成的潮线保存成分享卡"
+    },
+    {
+      "src": "./store/screenshots/07-journal.png",
+      "sizes": "828x1792",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "潮间图鉴、章节进度与观察徽记"
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#071d22" />
+    <meta
+      name="description"
+      content="昼环：纸灯花房。转动纸环与铜镜，让晨光穿过纸灯花房。手机竖屏光路解谜。"
+      data-i18n-content="meta.description"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="昼环：纸灯花房" data-i18n-content="meta.title" />
+    <meta
+      property="og:description"
+      content="旋转纸环与铜镜，让晨光照亮花影。"
+      data-i18n-content="meta.description"
+    />
+    <meta property="og:image" content="./store/og-cover.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="./store/og-cover.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="昼环" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="color-scheme" content="dark" />
+    <title>昼环：纸灯花房</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <a class="skip-link" href="#play" data-i18n="title.play">开始照料</a>
+      <canvas id="stage" tabindex="0" aria-label="光路花园谜题" role="img"></canvas>
+      <div class="grain" aria-hidden="true"></div>
+      <p id="sr-live" class="sr-only" aria-live="polite"></p>
+
+      <header id="game-top" class="topbar" hidden>
+        <button id="back" class="icon-button" type="button" data-i18n-aria="controls.back" aria-label="暂停菜单">
+          <span aria-hidden="true">←</span>
+        </button>
+        <div class="chapter">
+          <span id="level-eyebrow" class="chapter__eyebrow">第一幕</span>
+          <strong id="level-title" class="chapter__title">第一缕光</strong>
+        </div>
+        <button id="pause" class="icon-button" type="button" data-i18n-aria="controls.pause" aria-label="暂停">
+          <span aria-hidden="true">Ⅱ</span>
+        </button>
+        <button id="sound" class="icon-button" type="button" data-i18n-aria="controls.soundOn" aria-label="关闭声音">
+          <span id="sound-icon" aria-hidden="true">♪</span>
+        </button>
+      </header>
+
+      <section id="hud" class="hud" hidden aria-label="关卡状态" data-i18n-aria="hud.label">
+        <div class="hud__group">
+          <span class="hud__label" data-i18n="hud.bloom">花影</span>
+          <strong><span id="lit-count">0</span><i>/</i><span id="bud-count">1</span></strong>
+        </div>
+        <div class="hud__rule" aria-hidden="true"></div>
+        <div class="hud__group">
+          <span class="hud__label" data-i18n="hud.moves">转动</span>
+          <strong><span id="move-count">0</span><i data-i18n="hud.step">步</i></strong>
+        </div>
+        <div class="hud__rule" aria-hidden="true"></div>
+        <div class="hud__group hud__group--par">
+          <span class="hud__label" data-i18n="hud.par">三星</span>
+          <strong><span id="par-count">5</span><i data-i18n="hud.step">步</i></strong>
+        </div>
+      </section>
+
+      <div id="story" class="story" hidden>
+        <p id="story-subtitle">把清晨交给第一朵花</p>
+        <p id="story-hint" class="story__hint">拖动圆环，让光碰到花苞。</p>
+      </div>
+
+      <div id="controls" class="controls" hidden>
+        <button id="hint" class="soft-button" type="button">
+          <span aria-hidden="true">✧</span><b data-i18n="controls.hint">提示</b>
+        </button>
+        <button id="undo" class="soft-button" type="button">
+          <span aria-hidden="true">↶</span><b data-i18n="controls.undo">撤销</b>
+        </button>
+        <button id="reset" class="soft-button" type="button">
+          <span aria-hidden="true">↺</span><b data-i18n="controls.reset">重置</b>
+        </button>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="update-banner" class="app-banner" role="status" aria-live="polite" hidden>
+        <span data-i18n="update.copy">新版本已经准备好。</span>
+        <button id="update-reload" class="text-button" type="button" data-i18n="update.reload">立即更新</button>
+      </div>
+      <div class="rotate-hint" aria-hidden="true">
+        <span class="rotate-hint__ring"></span>
+        <strong>请竖屏游玩</strong>
+        <span>Please rotate your device</span>
+      </div>
+
+      <section id="title-screen" class="screen title-screen">
+        <div class="title-screen__inner">
+          <div class="mark" aria-hidden="true">
+            <span class="mark__ring mark__ring--one"></span>
+            <span class="mark__ring mark__ring--two"></span>
+            <span class="mark__ring mark__ring--three"></span>
+            <span class="mark__sun"></span>
+            <span class="mark__beam"></span>
+          </div>
+          <p class="kicker" data-i18n="title.kicker">A PAPER-LANTERN GARDEN</p>
+          <h1>昼环</h1>
+          <p class="title-screen__en" data-i18n="title.subtitle">纸灯花房 · ZHOUHUAN</p>
+          <p class="title-screen__lede">
+            <span data-i18n="title.lede1">纸环是轨道，铜镜是语言。</span><br />
+            <span data-i18n="title.lede2">转动它们，让晨光找到每一朵花。</span>
+          </p>
+          <div class="title-screen__actions">
+            <button id="play" class="primary-button" type="button">
+              <span id="play-label" data-i18n="title.play">开始照料</span>
+              <i aria-hidden="true">→</i>
+            </button>
+            <div class="title-screen__row">
+              <button id="open-select" class="text-button" type="button" data-i18n="title.select">选择花房</button>
+              <button id="open-daily" class="text-button" type="button" data-i18n="title.daily">今日花房</button>
+            </div>
+          </div>
+          <p class="title-screen__meta" data-i18n="title.meta">一局约 3 分钟 · 不需登录 · 进度只在本机</p>
+          <nav class="title-screen__links" aria-label="信息" data-i18n-aria="common.info">
+            <button id="open-settings" class="text-button text-button--quiet" type="button" data-i18n="title.settings">设置</button>
+            <a class="text-button text-button--quiet" href="./privacy.html" data-i18n="title.privacy">隐私</a>
+            <a class="text-button text-button--quiet" href="./credits.html" data-i18n="title.credits">制作说明</a>
+          </nav>
+        </div>
+        <p class="title-screen__folio" data-i18n="title.folio">卷一 · 晨光</p>
+      </section>
+
+      <section id="select-screen" class="screen select-screen" hidden>
+        <div class="panel-head">
+          <button id="select-back" class="icon-button" type="button" data-i18n-aria="select.back" aria-label="返回标题">
+            <span aria-hidden="true">←</span>
+          </button>
+          <div>
+            <p class="kicker" data-i18n="select.kicker">THE GREENHOUSE</p>
+            <h2 data-i18n="select.title">花房</h2>
+          </div>
+          <span class="panel-head__spacer"></span>
+        </div>
+        <p class="select-screen__lede" data-i18n="select.lede">
+          四章、五十间纸灯花房。每间只有一束光，和几朵还在睡的花。
+        </p>
+        <div id="level-grid" class="level-grid" aria-label="关卡列表" data-i18n-aria="select.gridLabel"></div>
+        <button id="daily-card" class="daily-card" type="button">
+          <span class="daily-card__badge" data-i18n="select.dailyBadge">今日</span>
+          <span class="daily-card__copy">
+            <strong data-i18n="select.dailyTitle">每日花房</strong>
+            <span id="daily-note">每天一束新的光</span>
+          </span>
+          <span class="daily-card__arrow" aria-hidden="true">→</span>
+        </button>
+        <footer class="select-footer">
+          <button id="reset-save" class="text-button text-button--quiet" type="button" data-i18n="select.reset">
+            重置全部进度
+          </button>
+          <span data-i18n="select.footer">昼夜循环，花园会记得你。</span>
+        </footer>
+      </section>
+
+      <section id="intro-screen" class="screen intro-screen" hidden aria-labelledby="intro-title">
+        <div class="intro-card">
+          <p class="kicker" data-i18n="intro.kicker">HOW THE LIGHT MOVES</p>
+          <h2 id="intro-title" data-i18n="intro.title">让光走过纸环</h2>
+          <div class="intro-steps">
+            <div class="intro-step">
+              <span class="intro-step__number">01</span>
+              <p><strong data-i18n="intro.step1Title">拖动纸环</strong><span data-i18n="intro.step1Body">整圈会跟着你的手指转动。</span></p>
+            </div>
+            <div class="intro-step">
+              <span class="intro-step__number">02</span>
+              <p><strong data-i18n="intro.step2Title">铜镜折光</strong><span data-i18n="intro.step2Body">光碰到铜镜就会改变方向。</span></p>
+            </div>
+            <div class="intro-step">
+              <span class="intro-step__number">03</span>
+              <p><strong data-i18n="intro.step3Title">点亮花影</strong><span data-i18n="intro.step3Body">让每一朵花苞都碰到光。</span></p>
+            </div>
+          </div>
+          <p class="intro-keyboard" data-i18n="intro.keyboard">键盘：1 / 2 / 3 选圈，← → 转动，H 提示，R 重置，Esc 暂停。</p>
+          <button id="intro-start" class="primary-button" type="button">
+            <span data-i18n="intro.start">开始</span><i aria-hidden="true">→</i>
+          </button>
+        </div>
+      </section>
+
+      <section id="win-screen" class="screen win-screen" hidden aria-labelledby="win-title">
+        <div class="win-card">
+          <p id="win-kicker" class="kicker">SCENE COMPLETE</p>
+          <h2 id="win-title">花开</h2>
+          <div id="win-stars" class="win-stars" role="img" aria-label="评价"></div>
+          <p id="win-copy" class="win-copy">光在纸上停了一会儿。</p>
+          <dl class="win-stats">
+            <div><dt data-i18n="win.moves">转动</dt><dd id="win-moves">0 步</dd></div>
+            <div><dt data-i18n="win.par">三星线</dt><dd id="win-par">0 步</dd></div>
+          </dl>
+          <div class="win-actions">
+            <button id="win-next" class="primary-button" type="button">
+              <span id="win-next-label">下一间花房</span><i aria-hidden="true">→</i>
+            </button>
+            <button id="win-replay" class="text-button" type="button" data-i18n="win.replay">再走一遍</button>
+            <button id="win-select" class="text-button" type="button" data-i18n="win.select">回到花房</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="screen modal-screen" hidden aria-labelledby="pause-title">
+        <div class="modal-card">
+          <p class="kicker" data-i18n="pause.kicker">A QUIET PAUSE</p>
+          <h2 id="pause-title" data-i18n="pause.title">花园停了一会儿</h2>
+          <p class="modal-copy" data-i18n="pause.copy">光会等你回来。</p>
+          <div class="modal-actions">
+            <button id="pause-resume" class="primary-button" type="button">
+              <span data-i18n="pause.resume">继续照料</span><i aria-hidden="true">→</i>
+            </button>
+            <button id="pause-settings" class="soft-button" type="button" data-i18n="pause.settings">设置</button>
+            <button id="pause-restart" class="soft-button" type="button" data-i18n="pause.restart">重新开始这一间</button>
+            <button id="pause-select" class="text-button" type="button" data-i18n="pause.select">选择花房</button>
+            <button id="pause-title-button" class="text-button" type="button" data-i18n="pause.titleButton">回到标题</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings-screen" class="screen settings-screen" hidden aria-labelledby="settings-title">
+        <div class="settings-head">
+          <button id="settings-back" class="icon-button" type="button" data-i18n-aria="settings.back" aria-label="返回">
+            <span aria-hidden="true">←</span>
+          </button>
+          <div>
+            <p class="kicker" data-i18n="settings.kicker">SETTINGS</p>
+            <h2 id="settings-title" data-i18n="settings.title">设置</h2>
+          </div>
+          <span class="panel-head__spacer"></span>
+        </div>
+        <div class="settings-list">
+          <button id="setting-sound" class="setting-row" type="button" role="switch" aria-checked="true">
+            <span class="setting-row__copy">
+              <strong data-i18n="settings.sound">声音</strong>
+              <span data-i18n="settings.soundNote">铜镜与花开的合成音效</span>
+            </span>
+            <span id="setting-sound-value" class="setting-row__value">开</span>
+          </button>
+          <button id="setting-haptics" class="setting-row" type="button" role="switch" aria-checked="true">
+            <span class="setting-row__copy">
+              <strong data-i18n="settings.haptics">震动</strong>
+              <span data-i18n="settings.hapticsNote">支持的设备上会轻轻回应</span>
+            </span>
+            <span id="setting-haptics-value" class="setting-row__value">开</span>
+          </button>
+          <button id="setting-motion" class="setting-row" type="button" role="switch" aria-checked="false">
+            <span class="setting-row__copy">
+              <strong data-i18n="settings.motion">减少动态效果</strong>
+              <span data-i18n="settings.motionNote">关闭光点流动和装饰动画</span>
+            </span>
+            <span id="setting-motion-value" class="setting-row__value">关</span>
+          </button>
+          <div class="setting-row setting-row--stack">
+            <span class="setting-row__copy">
+              <strong data-i18n="settings.language">语言</strong>
+              <span data-i18n="settings.languageNote">切换后立即生效</span>
+            </span>
+            <div class="segmented" role="group" aria-label="语言" data-i18n-aria="settings.language">
+              <button id="lang-zh" type="button" aria-pressed="true">中文</button>
+              <button id="lang-en" type="button" aria-pressed="false">English</button>
+            </div>
+          </div>
+          <button id="install-button" class="setting-row" type="button">
+            <span class="setting-row__copy">
+              <strong id="install-label" data-i18n="settings.install">安装到主屏幕</strong>
+              <span data-i18n="settings.installNote">离线也能继续照料花园</span>
+            </span>
+            <span class="setting-row__value" aria-hidden="true">↓</span>
+          </button>
+          <button id="export-save" class="setting-row" type="button">
+            <span class="setting-row__copy">
+              <strong data-i18n="settings.export">导出存档</strong>
+              <span data-i18n="settings.exportNote">下载一个本机备份文件</span>
+            </span>
+            <span class="setting-row__value" aria-hidden="true">↓</span>
+          </button>
+          <button id="import-save" class="setting-row" type="button">
+            <span class="setting-row__copy">
+              <strong data-i18n="settings.import">导入存档</strong>
+              <span data-i18n="settings.importNote">用备份恢复关卡和设置</span>
+            </span>
+            <span class="setting-row__value" aria-hidden="true">↑</span>
+          </button>
+          <div class="setting-row setting-row--static">
+            <span class="setting-row__copy">
+              <strong data-i18n="settings.storage">存档保护</strong>
+              <span data-i18n="settings.storageNote">防止浏览器自动清理本地进度</span>
+            </span>
+            <span id="storage-state" class="setting-row__value">检查中</span>
+          </div>
+          <input id="import-file" type="file" accept=".json,application/json" hidden />
+        </div>
+        <div class="settings-panel">
+          <p id="settings-stats" class="settings-stats"></p>
+          <div id="achievement-list" class="achievements" aria-label="成就" data-i18n-aria="achievement.label"></div>
+        </div>
+        <p class="settings-note" data-i18n="settings.saveNote">进度只保存在这台设备上。</p>
+        <div class="settings-links">
+          <a class="text-button" href="./privacy.html" data-i18n="settings.privacy">隐私说明</a>
+          <a class="text-button" href="./credits.html" data-i18n="settings.credits">制作说明</a>
+        </div>
+        <p class="settings-version">ZHOUHUAN 0.4.0 · <span id="offline-state">PWA</span></p>
+      </section>
+
+      <section id="fatal-screen" class="screen modal-screen" hidden>
+        <div class="modal-card">
+          <p id="fatal-kicker" class="kicker">CANVAS UNAVAILABLE</p>
+          <h2 id="fatal-title" data-i18n="fatal.title">花园未能打开</h2>
+          <p id="fatal-copy" class="modal-copy" data-i18n="fatal.copy">请更新浏览器，或换一台支持 Canvas 的设备再试。</p>
+          <div class="modal-actions">
+            <button id="fatal-reload" class="primary-button" type="button" data-i18n="fatal.reload">重新载入</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <noscript>请开启 JavaScript 后再进入昼环。 / Please enable JavaScript to enter Zhouhuan.</noscript>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "id": "./",
+  "name": "昼环：纸灯花房",
+  "short_name": "昼环",
+  "description": "昼环：转动纸环与铜镜，让晨光穿过纸灯花房。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#071d22",
+  "theme_color": "#071d22",
+  "categories": ["games", "puzzle"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "store/screenshots/mobile-game-390x844.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "旋转纸环，把晨光引向花苞"
+    },
+    {
+      "src": "store/screenshots/mobile-select-390x844.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "四章五十间纸灯花房"
+    },
+    {
+      "src": "store/screenshots/mobile-gate-390x844.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "穿过门环，把光送到纸背"
+    },
+    {
+      "src": "store/screenshots/mobile-linked-390x844.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "联动纸环，让两圈一起转动"
+    },
+    {
+      "src": "store/screenshots/desktop-game-1280x720.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "桌面上的纸灯花园"
+    }
+  ]
+}

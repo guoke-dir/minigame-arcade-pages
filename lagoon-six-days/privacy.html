@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3ead6" />
+    <meta name="description" content="《礁湖六日》隐私说明。" />
+    <title>隐私说明 · 礁湖六日</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f3ead6;
+        --paper-light: #fbf6ea;
+        --ink: #233d40;
+        --ink-soft: #557073;
+        --line: #d4c19f;
+        --sea: #3e9694;
+      }
+      * { box-sizing: border-box; }
+      body {
+        min-width: 320px;
+        margin: 0;
+        padding: 28px 18px 54px;
+        color: var(--ink);
+        background:
+          repeating-linear-gradient(96deg, rgba(84, 64, 35, 0.025) 0 1px, transparent 1px 5px),
+          var(--paper);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.8;
+      }
+      main {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 28px clamp(20px, 5vw, 44px) 34px;
+        border: 1px solid rgba(151, 122, 76, 0.3);
+        border-radius: 22px;
+        background: var(--paper-light);
+        box-shadow: 0 16px 36px rgba(60, 48, 26, 0.12);
+      }
+      .eyebrow {
+        margin: 0;
+        color: #b65446;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+      }
+      h1 {
+        margin: 5px 0 4px;
+        font-family: "Songti SC", "STSong", Georgia, serif;
+        font-size: clamp(32px, 9vw, 46px);
+      }
+      h2 {
+        margin: 28px 0 8px;
+        font-family: "Songti SC", "STSong", Georgia, serif;
+        font-size: 20px;
+      }
+      p, li { color: var(--ink-soft); font-size: 14px; }
+      ul { padding-left: 20px; }
+      .meta {
+        margin: 14px 0 0;
+        padding: 11px 13px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        font-size: 12px;
+      }
+      a { color: var(--sea); text-underline-offset: 3px; }
+      .back {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        margin-top: 24px;
+        padding: 0 20px;
+        border-radius: 999px;
+        color: #fdf8ea;
+        background: var(--ink);
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">LAGOON IN SIX TIDES</p>
+      <h1>隐私说明</h1>
+      <p>版本：1.2.0-rc.1 · 更新日期：2026-11-28</p>
+      <p class="meta">
+        当前版本是单机 Web / PWA / Android 游戏。游戏不要求账号，不收集姓名、手机号、位置、通讯录、相册内容或广告标识，也不接入广告、内购、分析统计、崩溃上报或联网排行榜。Android 应用不申请联网权限。
+      </p>
+
+      <h2>保存在设备上的数据</h2>
+      <p>以下数据只保存在当前设备或浏览器的本地存储中，不会上传到服务器：</p>
+      <ul>
+        <li>已完成的潮池、星级、章节进度和解锁状态。</li>
+        <li>当前潮线草稿和今日潮池记录。</li>
+        <li>已遇见的住户、观察徽记和声音设置。</li>
+        <li>是否已经读过观察手册。</li>
+      </ul>
+
+      <h2>分享卡</h2>
+      <p>
+        分享卡在设备本地使用 Canvas 生成。只有玩家主动点击“保存图片”或“系统分享”时，图片才会写入系统相册或交给操作系统分享面板。游戏不会自动上传分享卡。
+      </p>
+
+      <h2>删除数据</h2>
+      <p>
+        玩家可以在游戏内“设置与关于”中清空本地进度。清空后，关卡、星级、今日记录、图鉴和徽记会从当前设备删除。卸载应用、卸载 PWA 或清除浏览器站点数据也会删除本地记录。玩家主动保存到系统相册的分享卡属于用户文件，不会被游戏自动删除。
+      </p>
+
+      <h2>第三方内容</h2>
+      <p>
+        当前游戏没有加载第三方图片、字体文件、音乐、音效、角色或远程脚本。生物图形由项目内 SVG 绘制，声音由 Web Audio 在本地合成。
+      </p>
+
+      <h2>正式发行前仍需补充</h2>
+      <p>
+        正式上架前还需填写发行主体名称、支持邮箱和正式隐私页面网址，并按目标平台补充分级、数据安全表单和适用地区的合规信息。在完成这些信息前，本页只作为商店提交候选版的隐私说明草稿。
+      </p>
+
+      <a class="back" href="./">回到《礁湖六日》</a>
+    </main>
+  </body>
+</html>

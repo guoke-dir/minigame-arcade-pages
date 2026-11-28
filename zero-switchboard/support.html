@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#06100c" />
+    <title>帮助与支持 · 零点总机</title>
+    <style>
+      :root { color-scheme: dark; --ink: #efe2c5; --muted: #9eb4a4; --amber: #d8a653; --green: #8ecda9; }
+      * { box-sizing: border-box; }
+      body {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+        background: #06100c;
+        color: var(--ink);
+        font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+        line-height: 1.8;
+      }
+      h1 { margin: 0 0 4px; font-size: 30px; font-weight: 500; }
+      h2 { margin: 30px 0 8px; color: var(--amber); font-size: 18px; font-weight: 500; }
+      h3 { margin: 20px 0 4px; color: var(--ink); font-size: 15px; font-weight: 500; }
+      p, li { color: var(--muted); font-size: 14px; }
+      a { color: var(--green); }
+      .meta { padding-bottom: 18px; border-bottom: 1px solid rgba(142, 205, 169, 0.2); font-family: monospace; font-size: 11px; }
+      .notice { padding: 12px 14px; border: 1px solid rgba(216, 166, 83, 0.35); border-radius: 8px; color: var(--ink); }
+      .contact { padding: 14px; border: 1px solid rgba(142, 205, 169, 0.22); border-radius: 8px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+      .actions a { display: inline-block; padding: 10px 16px; border: 1px solid rgba(142, 205, 169, 0.35); border-radius: 7px; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <h1>帮助与支持</h1>
+    <p class="meta">《零点总机：十三号插孔》 · 版本 <span data-support-version>0.9.1</span> · 更新日期 2026-11-28</p>
+    <p class="notice" data-support-notice>当前为发布候选页。正式上架前必须填写真实运营主体、有效客服邮箱和公网地址。</p>
+
+    <h2>联系支持</h2>
+    <div class="contact">
+      <p>运营主体：<span data-support-operator>发布主体待配置</span></p>
+      <p>客服邮箱：<a data-support-email href="mailto:">待配置</a></p>
+      <p data-support-privacy-note>反馈时请附应用版本、设备型号、系统版本和问题发生前的操作步骤；不要发送密码、身份证件或其他敏感信息。</p>
+    </div>
+
+    <h2>常见问题</h2>
+    <h3>关闭页面后，未完成的夜班还在吗？</h3>
+    <p>在当前浏览器允许本地存储时，重新打开游戏会从标题页提供“继续接线”。切换应用或锁屏时也会尝试保存当前班次。</p>
+
+    <h3>怎样把进度换到另一台设备？</h3>
+    <p>在“设置 → 备份存档”导出 JSON，再在新设备上使用“恢复存档”。备份只包含游戏进度、设置、徽章和匿名玩法记录。</p>
+
+    <h3>怎样删除全部本地数据？</h3>
+    <p>打开“设置”，选择“删除全部本地数据”。此操作会删除班次、最佳星级、徽章、结局、设置、匿名记录和隐私同意状态，无法撤销。游戏没有账号或云端存档，因此不会保留服务器副本。</p>
+
+    <h3>安装后无法离线打开？</h3>
+    <p>至少完整打开一次游戏并等待缓存完成，再断网测试。iOS 需要从 Safari 分享菜单添加到主屏幕，Android 可使用浏览器的安装入口。隐私页和支持页也可通过设置访问。</p>
+
+    <h3>声音、震动或动画不符合设备设置？</h3>
+    <p>在设置中可关闭声音、触感反馈和动态效果。系统启用“减少动态效果”时，游戏也会采用更短的过渡动画。</p>
+
+    <h3>游戏包含付费、广告或账号吗？</h3>
+    <p>当前版本不含广告、内购、抽奖、账号系统、公开排行榜或陌生人社交。若后续版本改变这些范围，会同步更新商店说明和隐私政策。</p>
+
+    <h2>隐私与适龄</h2>
+    <p>游戏默认只在设备本地保存数据。完整的数据范围、权限、保留期限和删除方式见<a href="./privacy.html">隐私与适龄说明</a>。</p>
+
+    <div class="actions">
+      <a href="./">返回游戏</a>
+      <a href="./privacy.html">隐私与适龄说明</a>
+    </div>
+    <script type="module" src="./src/support.js"></script>
+  </body>
+</html>

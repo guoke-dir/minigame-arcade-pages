@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3ead6" />
+    <meta name="description" content="礁湖六日：用手指画出六天的潮汐线，让潮间带的岩池居民全部活下来。" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="礁湖六日" />
+    <title>礁湖六日 · Lagoon in Six Tides</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main id="titleScreen" class="screen title-screen">
+        <div class="title-paper">
+          <div class="title-illustration" aria-hidden="true">
+            <svg viewBox="0 0 360 250">
+              <defs>
+                <linearGradient id="title-sea" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#5fa3a0" />
+                  <stop offset="100%" stop-color="#28767c" />
+                </linearGradient>
+                <linearGradient id="title-sky" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#e9dcc3" />
+                  <stop offset="100%" stop-color="#f5e9d3" />
+                </linearGradient>
+                <linearGradient id="title-rock" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#637878" />
+                  <stop offset="100%" stop-color="#344c50" />
+                </linearGradient>
+              </defs>
+              <rect width="360" height="250" fill="url(#title-sky)" />
+              <circle cx="292" cy="56" r="25" fill="#f0c87d" opacity=".82" />
+              <circle cx="292" cy="56" r="36" fill="none" stroke="#e3b970" stroke-opacity=".3" stroke-width="1" />
+              <path d="M0 138c35-18 62-21 92-6 26 13 45 11 70-2 31-16 66-16 97 4 33 21 65 18 101 1v115H0Z" fill="url(#title-sea)" />
+              <path d="M0 174c31-10 54-8 83 2 33 12 54 9 83-3 36-14 60-9 91 3 39 16 68 15 103 3v71H0Z" fill="url(#title-rock)" />
+              <path d="M0 197c40-18 72-18 108-2 34 15 66 14 105-1 38-15 77-12 147 18v38H0Z" fill="#273e42" opacity=".9" />
+              <path d="M31 183c11-22 21-29 33-29 13 0 22 11 28 30" fill="#1d3a3d" opacity=".82" />
+              <path d="M93 189c6-15 12-21 20-21 9 0 15 8 19 21" fill="#1d3a3d" opacity=".6" />
+              <path d="M186 157c10-34 25-48 42-48 20 0 34 20 42 49" fill="#4a6262" />
+              <path d="M209 128c7-11 13-15 19-15 8 0 13 6 18 15" fill="#f1d6a5" opacity=".18" />
+              <g class="title-fish" transform="translate(244 95)">
+                <path d="M0 10c10-9 24-9 34 0-10 9-24 9-34 0Z" fill="#e9c58b" opacity=".72" />
+                <path d="M34 10l8-6v12Z" fill="#e9c58b" opacity=".6" />
+                <circle cx="8" cy="8" r="1.2" fill="#28474a" />
+              </g>
+              <g fill="#f7edd9" opacity=".62">
+                <circle cx="32" cy="111" r="2.2" />
+                <circle cx="54" cy="100" r="1.4" />
+                <circle cx="78" cy="119" r="1.8" />
+                <circle cx="322" cy="104" r="1.6" />
+                <circle cx="336" cy="122" r="2.4" />
+              </g>
+              <path d="M292 155c7 0 12 5 12 12s-5 11-12 11-11-4-11-11 5-12 11-12Z" fill="#e7c68f" opacity=".85" />
+              <path d="M292 163v17M285 170l4-4M300 169l-4-4" stroke="#8e6b4b" stroke-width="1.2" fill="none" />
+            </svg>
+          </div>
+          <p class="eyebrow">TIDE LOG · 岩池观察手账</p>
+          <h1>礁湖六日</h1>
+          <p class="title-latin">LAGOON IN SIX TIDES</p>
+          <p class="title-lede">画一条潮线，让六户潮间带居民<br />各自呼吸、相遇、活过这一周。</p>
+          <button id="startButton" class="primary-button title-start" type="button">开始观察</button>
+          <button id="dailyButton" class="daily-card" type="button">
+            <span class="daily-card-title">今日潮池</span>
+            <span id="dailyStatus" class="daily-card-status">一池一画 · 每天换新</span>
+          </button>
+          <div class="title-meta">
+            <span>约 3–5 分钟一局</span>
+            <span>单手可玩</span>
+            <span>80 池 · 10 章</span>
+          </div>
+          <p id="titleProgress" class="title-progress">0 / 80 池 · 每池最多 3 星</p>
+          <div id="levelRail" class="level-rail" aria-label="潮池目录"></div>
+          <div class="title-links">
+            <button id="howButton" class="text-button" type="button">怎么画潮线？</button>
+            <button id="journalButton" class="text-button" type="button">潮间图鉴</button>
+            <button id="settingsButton" class="text-button" type="button">设置与关于</button>
+          </div>
+        </div>
+        <p class="title-footnote">没有计时器，也不会催促你。潮水会等你。</p>
+      </main>
+
+      <section id="gameScreen" class="screen game-screen is-hidden" aria-label="潮汐排布">
+        <header class="topbar">
+          <button id="backButton" class="icon-button" type="button" aria-label="回到封面"></button>
+          <div class="level-heading">
+            <p id="levelKicker" class="kicker">DAY 1 · 观察中</p>
+            <h2 id="levelTitle">第一条潮线</h2>
+            <p id="levelSubtitle" class="level-subtitle"></p>
+          </div>
+          <button id="soundButton" class="icon-button" type="button" aria-label="开关声音"></button>
+        </header>
+
+        <main class="play-area">
+          <section class="chart-card paper-card" aria-labelledby="chartTitle">
+            <div class="card-heading">
+              <div>
+                <p class="section-label">潮汐手账</p>
+                <h3 id="chartTitle">拖动六个点，画出六天潮位</h3>
+              </div>
+              <button id="helpButton" class="small-link" type="button">规则</button>
+            </div>
+            <details id="levelBrief" class="level-brief">
+              <summary>本池观察重点</summary>
+              <p id="levelNote"></p>
+            </details>
+            <p id="lockedNotice" class="locked-notice is-hidden"></p>
+            <div id="chartWrap" class="chart-wrap" tabindex="0" role="group" aria-label="可拖动潮汐图"></div>
+            <div class="day-controls" aria-label="逐日调整">
+              <button id="dayPrev" class="day-arrow" type="button" aria-label="上一天">‹</button>
+              <div class="day-readout">
+                <span id="dayReadoutLabel">第 1 日</span>
+                <strong id="tideReadout">潮位 3</strong>
+              </div>
+              <button id="tideDown" class="tide-step" type="button" aria-label="降低潮位">−</button>
+              <button id="tideUp" class="tide-step" type="button" aria-label="提高潮位">+</button>
+              <button id="dayNext" class="day-arrow" type="button" aria-label="下一天">›</button>
+            </div>
+          </section>
+
+          <section class="scene-card paper-card" aria-label="岩池断面预览">
+            <div class="scene-heading">
+              <span id="sceneDay">第 1 日 · 潮位 3</span>
+              <span class="scene-legend">高处更易晾干</span>
+            </div>
+            <div id="sceneWrap" class="scene-wrap"></div>
+          </section>
+
+          <section class="ledger-card paper-card" aria-labelledby="ledgerTitle">
+            <div class="card-heading ledger-heading">
+              <div>
+                <p class="section-label">住户记录</p>
+                <h3 id="ledgerTitle">六天的浸润预测</h3>
+              </div>
+              <span id="aliveSummary" class="alive-summary" aria-live="polite">0 / 0 可活</span>
+            </div>
+            <div id="speciesList" class="species-list"></div>
+          </section>
+        </main>
+
+        <footer class="bottom-actions">
+          <div class="secondary-actions">
+            <button id="resetButton" class="subtle-button" type="button"><span class="button-icon" data-icon="reset"></span>重画</button>
+            <button id="undoButton" class="subtle-button" type="button" disabled><span class="button-icon" data-icon="undo"></span>撤回</button>
+            <button id="hintButton" class="subtle-button" type="button"><span class="button-icon" data-icon="hint"></span>提示</button>
+          </div>
+          <button id="runButton" class="primary-button run-button" type="button">
+            <span>看潮起潮落</span>
+            <span class="run-icon" data-icon="play"></span>
+          </button>
+        </footer>
+      </section>
+
+      <div id="sheetBackdrop" class="sheet-backdrop is-hidden"></div>
+      <section id="howSheet" class="sheet is-hidden" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+        <button class="sheet-close icon-button" data-close-sheet="howSheet" type="button" aria-label="关闭"></button>
+        <p class="section-label">观察手册</p>
+        <h2 id="howTitle">一条线，六户人家</h2>
+        <div class="how-grid">
+          <article>
+            <span class="how-number">01</span>
+            <h3>画潮位</h3>
+            <p>屏幕上方的六个点代表六天。按住并上下拖动，或点“− / +”，每一格就是一层潮位。潮位越高，越高的石阶会被淹到。</p>
+          </article>
+          <article>
+            <span class="how-number">02</span>
+            <h3>看浸润</h3>
+            <p>每户居民下方有六个小圆点：蓝色表示当天浸在水里，沙色表示晾干。带“1 / 2”的小池会多留住一两天水。</p>
+          </article>
+          <article>
+            <span class="how-number">03</span>
+            <h3>照顾关系</h3>
+            <p>虚线连接的是邻居。有些邻居要“同湿”至少几天，有些要刻意错开。关系不满足，住户也会告急。</p>
+          </article>
+          <article>
+            <span class="how-number">04</span>
+            <h3>留住全部</h3>
+            <p>让所有住户都“可活”才算过关。想拿三颗星，还要让每位住户达到舒适条件。没有计时，可以慢慢试。</p>
+          </article>
+        </div>
+        <p class="how-footnote">潮位是整数；蓄水从最后一次被淹的次日开始计算。第六章起，部分住户会在周中换阶，记录里的“阶”会从换阶那天开始改变。当前版本没有广告、内购或联网。</p>
+        <button class="primary-button how-stay" data-close-sheet="howSheet" type="button">知道了</button>
+      </section>
+
+      <section id="detailSheet" class="sheet detail-sheet is-hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <button class="sheet-close icon-button" data-close-sheet="detailSheet" type="button" aria-label="关闭"></button>
+        <div id="detailContent"></div>
+      </section>
+
+      <section id="settingsSheet" class="sheet settings-sheet is-hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <button class="sheet-close icon-button" data-close-sheet="settingsSheet" type="button" aria-label="关闭"></button>
+        <p class="section-label">设置与关于</p>
+        <h2 id="settingsTitle">把这本手账收好</h2>
+        <div class="settings-list">
+          <button id="settingsSound" class="settings-row" type="button" aria-pressed="true">
+            <span><strong>潮声</strong><small>拖动与结算时的合成音效</small></span>
+            <span id="settingsSoundValue" class="settings-value">打开</span>
+          </button>
+          <button id="replayTutorialButton" class="settings-row" type="button">
+            <span><strong>重读观察手册</strong><small>再看一遍四条基本规则</small></span>
+            <span class="settings-value">打开</span>
+          </button>
+          <button id="installAppButton" class="settings-row" type="button">
+            <span><strong>安装到桌面</strong><small>像应用一样全屏打开，可离线游玩</small></span>
+            <span id="installAppValue" class="settings-value">查看</span>
+          </button>
+          <button id="resetProgressButton" class="settings-row is-danger" type="button">
+            <span><strong>清空本地进度</strong><small>关卡、星级和今日记录都会被删除</small></span>
+            <span id="settingsResetValue" class="settings-value">重置</span>
+          </button>
+        </div>
+        <div class="about-note">
+          <h3>你的数据</h3>
+          <p>进度只保存在这台设备的浏览器里，不会上传。当前版本没有账号、广告、内购、分析统计或联网排行榜。</p>
+          <p>《礁湖六日》使用原创 SVG 图形、原创界面和 Web Audio 合成音效。游戏名与角色在正式发行前仍需做商标检索。</p>
+          <p><a class="inline-link" href="./privacy.html">打开完整隐私说明</a></p>
+        </div>
+        <p class="version-line">版本 1.2.0-rc.1 · 商店提交候选</p>
+      </section>
+
+      <section id="journalSheet" class="sheet journal-sheet is-hidden" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
+        <button class="sheet-close icon-button" data-close-sheet="journalSheet" type="button" aria-label="关闭"></button>
+        <p class="section-label">潮间图鉴</p>
+        <h2 id="journalTitle">这本手账记住了什么</h2>
+        <div id="journalContent"></div>
+      </section>
+
+      <section id="shareSheet" class="sheet share-sheet is-hidden" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+        <button class="sheet-close icon-button" data-close-sheet="shareSheet" type="button" aria-label="关闭"></button>
+        <p class="section-label">这一池值得留下</p>
+        <h2 id="shareTitle">把你的潮线做成一张卡</h2>
+        <img id="sharePreview" class="share-preview" alt="分享卡预览" />
+        <div class="share-actions">
+          <button id="saveShareButton" class="subtle-button" type="button">保存图片</button>
+          <button id="systemShareButton" class="primary-button" type="button">系统分享</button>
+        </div>
+        <p class="share-note">图片在本地生成，不会上传。系统分享不可用时会改为保存图片。</p>
+      </section>
+
+      <section id="resultOverlay" class="result-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+        <div class="result-card">
+          <div id="resultStars" class="result-stars" aria-label="星级"></div>
+          <p id="resultKicker" class="section-label">本次潮汐</p>
+          <h2 id="resultTitle">岩池活过来了</h2>
+          <p id="resultMessage" class="result-message"></p>
+          <div id="resultSummary" class="result-summary"></div>
+          <div class="result-actions">
+            <button id="shareButton" class="subtle-button" type="button">分享卡</button>
+            <button id="replayButton" class="subtle-button" type="button">再试一次</button>
+            <button id="nextButton" class="primary-button" type="button">下一池</button>
+          </div>
+        </div>
+      </section>
+      <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

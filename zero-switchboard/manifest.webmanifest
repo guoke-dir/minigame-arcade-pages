@@ -1,0 +1,85 @@
+{
+  "id": "./",
+  "name": "零点总机：十三号插孔",
+  "short_name": "零点总机",
+  "description": "手机竖屏规则怪谈接线员游戏。读登记簿、对守则，决定每一通深夜来电的去向。",
+  "version": "0.9.1",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06100c",
+  "theme_color": "#06100c",
+  "categories": ["games", "entertainment"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./assets/store/title.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "十二夜值班表和两幕分组"
+    },
+    {
+      "src": "./assets/store/shift.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "总机接线和信号灯界面"
+    },
+    {
+      "src": "./assets/store/rules.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "十二夜守则全册和本夜新增规则"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "开始值班",
+      "short_name": "值班",
+      "url": "./?start=story",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "每日挑战",
+      "short_name": "每日",
+      "url": "./?start=daily",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

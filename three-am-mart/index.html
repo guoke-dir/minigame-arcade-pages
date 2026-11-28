@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#061112" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="末班加油站" />
+    <meta
+      name="description"
+      content="末班加油站：白鹭坡公路旁的夜间补给站。看车牌、认油枪、核对值班卡，守到天亮。"
+    />
+    <title>末班加油站</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./store/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./store/icon-192.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <div id="app" class="app" data-phase="title">
+        <div class="app__grain" aria-hidden="true"></div>
+        <main id="view" class="view"></main>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div id="overlay" class="overlay is-hidden" aria-live="polite"></div>
+      </div>
+    </div>
+    <noscript>需要启用 JavaScript 才能进入加油站。</noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+.legal-frame {
+  width: min(100vw, 680px);
+  height: min(100dvh, 900px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.legal-page {
+  min-height: 100%;
+  padding: 28px 24px calc(36px + var(--safe-bottom));
+  color: rgba(244, 231, 208, 0.86);
+  line-height: 1.85;
+}
+
+.legal-page a {
+  color: var(--gold);
+}
+
+.legal-back {
+  display: inline-block;
+  margin-bottom: 28px;
+  color: var(--paper-dim);
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.legal-page h1 {
+  margin: 5px 0 8px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: clamp(28px, 8vw, 42px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.legal-meta {
+  margin: 0 0 27px;
+  color: rgba(205, 190, 164, 0.58);
+  font-size: 11px;
+}
+
+.legal-page h2 {
+  margin: 28px 0 7px;
+  color: var(--paper);
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.legal-page p,
+.legal-page li {
+  margin: 7px 0;
+  font-size: 13px;
+}
+
+.legal-page ul {
+  padding-left: 20px;
+}
+
+.legal-note {
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: rgba(205, 190, 164, 0.6);
+  font-size: 11px;
+}
+
+@media (max-width: 420px) {
+  .legal-page {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0f0e" />
+    <meta
+      name="description"
+      content="掌心试玩厅：八款手机竖屏小游戏，包括规则怪谈、光路解谜、潮汐规划、自动采集与驿路经营。点开即玩，无需安装。"
+    />
+    <title>掌心试玩厅 · 八款手机竖屏小游戏</title>
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#games">直接进入游戏</a>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="hero">
+      <nav class="nav" aria-label="主导航">
+        <a class="brand" href="./" aria-label="掌心试玩厅首页">
+          <span class="brand__mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>掌心试玩厅</span>
+        </a>
+        <button class="share-button" id="share" type="button">
+          <span aria-hidden="true">↗</span>
+          分享试玩链接
+        </button>
+      </nav>
+
+      <div class="hero__content">
+        <p class="eyebrow"><span></span> POCKET ARCADE / 八款小游戏</p>
+        <h1>翻开一页，<br />换一个世界。</h1>
+        <p class="hero__intro">
+          八款手机竖屏小游戏：接电话、照料花房、补机器，也可以画潮线、踢毽子、采锈原、走驿路。
+        </p>
+        <div class="hero__actions">
+          <a class="primary-link" href="#games">选择一款开始 <span aria-hidden="true">↓</span></a>
+          <span class="hero__note">八种玩法 · 无需安装 · 手机与桌面浏览器均可</span>
+        </div>
+      </div>
+
+      <div class="clock" aria-hidden="true">
+        <span class="clock__label">LOCAL TIME</span>
+        <span class="clock__value" id="clock">03:00</span>
+        <span class="clock__line"></span>
+        <span class="clock__status">随时可以开始</span>
+      </div>
+    </header>
+
+    <main id="games" class="games">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span></span> EIGHT WORLDS, ONE SHELF</p>
+          <h2>今天先玩哪一个？</h2>
+        </div>
+        <p>
+          怪谈、光路、潮汐、灯会、锈原与山海放在同一个入口。每款游戏独立存档，进度只保存在你的浏览器里。
+        </p>
+      </div>
+
+      <section class="game-grid" aria-label="游戏列表">
+        <a class="game-card game-card--switch" href="./zero-switchboard/">
+          <div class="game-card__visual" aria-hidden="true">
+            <span class="game-card__number">01</span>
+            <span class="game-card__time">00:13</span>
+            <div class="switchboard">
+              <span class="switchboard__row"></span>
+              <span class="switchboard__row"></span>
+              <span class="switchboard__row"></span>
+              <span class="switchboard__cable"></span>
+              <span class="switchboard__light"></span>
+            </div>
+            <span class="game-card__hint">外线接入 / 请选择去向</span>
+          </div>
+          <div class="game-card__body">
+            <div class="game-card__meta">
+              <span>三夜剧情</span>
+              <span>电话接线</span>
+              <span>本地存档</span>
+            </div>
+            <h3>零点总机 · 十三号插孔</h3>
+            <p>
+              读登记簿、听背景声，把每一通深夜来电送往正确的地方。
+            </p>
+            <span class="game-card__enter">接通总机 <i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+
+        <a class="game-card game-card--threem" href="./three-am-mart/">
+          <div class="game-card__visual" aria-hidden="true">
+            <span class="game-card__number">02</span>
+            <span class="game-card__time">03:03</span>
+            <div class="counter">
+              <span class="counter__shelf"><i></i><i></i><i></i><i></i></span>
+              <span class="counter__shadow"></span>
+              <span class="counter__lamp"></span>
+            </div>
+            <span class="game-card__hint">车牌被泥糊住 / 1 号枪停用</span>
+          </div>
+          <div class="game-card__body">
+            <div class="game-card__meta">
+              <span>三夜剧情</span>
+              <span>小店经营</span>
+              <span>找零结算</span>
+            </div>
+            <h3>末班加油站</h3>
+            <p>
+              看车牌、认油枪、核值班卡。守到白鹭坡天亮。
+            </p>
+            <span class="game-card__enter">推门进去 <i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+
+        <a class="game-card game-card--dayring" href="./dayring/">
+          <div class="game-card__visual" aria-hidden="true">
+            <span class="game-card__number">03</span>
+            <span class="game-card__time">06:12</span>
+            <div class="dayring-rings">
+              <span class="dayring-rings__ring dayring-rings__ring--outer"></span>
+              <span class="dayring-rings__ring dayring-rings__ring--middle"></span>
+              <span class="dayring-rings__ring dayring-rings__ring--inner"></span>
+              <span class="dayring-rings__mirror"></span>
+              <span class="dayring-rings__bloom"></span>
+            </div>
+            <span class="game-card__hint">晨光折射 / 花房还未点亮</span>
+          </div>
+          <div class="game-card__body">
+            <div class="game-card__meta">
+              <span>十二间花房</span>
+              <span>光路解谜</span>
+              <span>每日花房</span>
+            </div>
+            <h3>昼环：纸灯花房</h3>
+            <p>
+              转动纸环与铜镜，把晨光折成花影，照亮花房里的每一株花。
+            </p>
+            <span class="game-card__enter">照料花房 <i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+
+        <a class="game-card game-card--dice" href="./dice-patch-shop/">
+          <div class="game-card__visual" aria-hidden="true">
+            <span class="game-card__number">04</span>
+            <span class="game-card__time">04:20</span>
+            <div class="patch-board">
+              <span class="patch-board__machine"></span>
+              <span class="patch-board__grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="patch-board__die"><b></b><b></b><b></b><b></b><b></b></span>
+            </div>
+            <span class="game-card__hint">云街保修 / 骰子还差一颗</span>
+          </div>
+          <div class="game-card__body">
+            <div class="game-card__meta">
+              <span>单局 3–5 分钟</span>
+              <span>骰子补丁</span>
+              <span>每日种子</span>
+            </div>
+            <h3>骰子补丁铺 · 云街修理工</h3>
+            <p>
+              把骰子放进补丁格，凑满整行整列，在顾客失去耐心前修好旧机器。
+            </p>
+            <span class="game-card__enter">开门修机器 <i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+
+        <a class="game-card game-card--lagoon" href="./lagoon-six-days/">
+          <div class="game-card__visual" aria-hidden="true">
+            <span class="game-card__number">05</span>
+            <span class="game-card__time">06:40</span>
+            <div class="lagoon-chart">
+              <svg viewBox="0 0 220 120">
+                <path class="lagoon-chart__grid" d="M12 24h196M12 52h196M12 80h196M12 108h196" />
+                <path class="lagoon-chart__tide" d="M12 84 46 42 78 66 108 28 142 55 174 36 208 49" />
+                <circle cx="46" cy="42" r="4" />
+                <circle cx="108" cy="28" r="4" />
+                <circle cx="174" cy="36" r="4" />
+              </svg>
+              <span class="lagoon-chart__pool lagoon-chart__pool--one"></span>
+              <span class="lagoon-chart__pool lagoon-chart__pool--two"></span>
+              <span class="lagoon-chart__pool lagoon-chart__pool--three"></span>
+            </div>
+            <span class="game-card__hint">六日潮线 / 岩池还差一场雨</span>
+          </div>
+          <div class="game-card__body">
+            <div class="game-card__meta">
+              <span>十二座岩池</span>
+              <span>潮汐规划</span>
+              <span>每日潮池</span>
+            </div>
+            <h3>礁湖六日 · Lagoon in Six Tides</h3>
+            <p>
+              画一条六日潮汐线，让潮间带的岩池居民在潮起潮落之间全部活下来。
+            </p>
+            <span class="game-card__enter">画下潮线 <i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+
+        <a class="game-card game-card--yiyu" href="./yiyu/">
+          <div class="game-card__visual" aria-hidden="true">
+            <span class="game-card__number">06</span>
+            <span class="game-card__time">20:30</span>
+            <div class="yiyu-lanterns">
+              <span class="yiyu-lanterns__string"></span>
+              <span><i></i><i></i><i></i><i></i><i></i></span>
+              <b class="yiyu-lanterns__shuttle"></b>
+              <b class="yiyu-lanterns__trail"></b>
+            </div>
+            <span class="game-card__hint">灯会散场前 / 再踢高一点</span>
+          </div>
+          <div class="game-card__body">
+            <div class="game-card__meta">
+              <span>单手操作</span>
+              <span>物理节奏</span>
+              <span>每日灯会</span>
+            </div>
+            <h3>一羽 · 灯会毽子</h3>
+            <p>
+              单手滑动踢毽子，在灯会散场前把最后一排灯笼一一点亮。
+            </p>
+            <span class="game-card__enter">踢第一羽 <i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+
+        <a class="game-card game-card--iron" href="./iron-sprout/">
+          <div class="game-card__visual" aria-hidden="true">
+            <span class="game-card__number">07</span>
+            <span class="game-card__time">∞</span>
+            <div class="iron-board">
+              <span class="iron-board__core"></span>
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+              <span class="iron-board__mark"></span>
+            </div>
+            <span class="game-card__hint">锈原开工 / 信标还没亮</span>
+          </div>
+          <div class="game-card__body">
+            <div class="game-card__meta">
+              <span>自动采集</span>
+              <span>六边地图</span>
+              <span>本地存档</span>
+            </div>
+            <h3>铁芽 · 锈原</h3>
+            <p>
+              在六边形锈原上布置采集信标，让自动机找资源、回工坊卸货，再向雾边扩张。
+            </p>
+            <span class="game-card__enter">开始采集 <i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+
+        <a class="game-card game-card--shanhai" href="./shanhai-post/">
+          <div class="game-card__visual" aria-hidden="true">
+            <span class="game-card__number">08</span>
+            <span class="game-card__time">07:00</span>
+            <div class="shanhai-route">
+              <span class="shanhai-route__ridge"></span>
+              <span class="shanhai-route__road"></span>
+              <i></i><i></i><i></i><i></i>
+              <b></b>
+            </div>
+            <span class="game-card__hint">七日驿路 / 山门还没通</span>
+          </div>
+          <div class="game-card__body">
+            <div class="game-card__meta">
+              <span>修路经营</span>
+              <span>山海路线</span>
+              <span>本地存档</span>
+            </div>
+            <h3>山海驿 · 七日驿路</h3>
+            <p>
+              修路、设站、接单，让商队穿过山海。七日驿路，路断之前把人和货送到。
+            </p>
+            <span class="game-card__enter">开驿接单 <i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>掌心试玩厅 <span>/</span> 八款自制竖屏小游戏</p>
+      <p>存档保存在本机浏览器 · 清理站点数据会清除进度</p>
+      <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
+    </footer>
+    <script src="./site.js"></script>
+  </body>
+</html>

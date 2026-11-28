@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="末班加油站图标">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123b34"/>
+      <stop offset="1" stop-color="#061112"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd79b"/>
+      <stop offset="1" stop-color="#f2b45f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <circle cx="362" cy="132" r="54" fill="#f2eadc" opacity=".16"/>
+  <circle cx="362" cy="132" r="34" fill="url(#glow)" opacity=".85"/>
+  <path d="M88 388h336" stroke="#2b7169" stroke-width="18" stroke-linecap="round"/>
+  <rect x="118" y="196" width="216" height="192" rx="18" fill="#0b2321" stroke="#6cc4b0" stroke-width="10"/>
+  <rect x="118" y="164" width="216" height="44" rx="12" fill="#2b7169"/>
+  <rect x="146" y="248" width="160" height="92" rx="10" fill="#f2b45f" opacity=".92"/>
+  <path d="M176 340v28M276 340v28" stroke="#0b2321" stroke-width="12" stroke-linecap="round"/>
+  <path d="M334 228h38l22 26v106c0 16-12 28-28 28h-6c-16 0-28-12-28-28V228Z" fill="#102b28" stroke="#6cc4b0" stroke-width="10"/>
+  <path d="M366 228v-22h24" stroke="#6cc4b0" stroke-width="10" stroke-linecap="round"/>
+  <text x="226" y="312" text-anchor="middle" font-family="'Noto Serif SC','Songti SC',serif" font-size="72" font-weight="700" fill="#171a15">24H</text>
+  <text x="256" y="456" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" font-size="34" letter-spacing="6" fill="#e9dfc9">末班加油站</text>
+</svg>

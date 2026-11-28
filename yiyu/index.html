@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#071521" />
+    <meta
+      name="description"
+      content="一羽：单手滑动踢毽子，在灯会散场前踢亮最后一排灯笼。竖屏物理动作游戏。"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="app-version" content="0.9.2" />
+    <meta name="share-url" content="" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="一羽 · 灯会毽子" />
+    <meta property="og:description" content="单手滑动踢毽子，在灯会散场前替晚归的人留一盏灯。" />
+    <meta property="og:image" content="./icon-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="一羽 · 灯会毽子" />
+    <meta name="twitter:description" content="单手滑动踢毽子，在灯会散场前替晚归的人留一盏灯。" />
+    <meta name="twitter:image" content="./icon-512.png" />
+    <title>一羽 · 灯会毽子</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="frame" id="frame">
+      <canvas id="stage" width="900" height="1440" aria-label="灯会毽子游戏画面">
+        你的浏览器不支持 Canvas。请使用较新的浏览器打开一羽。
+      </canvas>
+
+      <section class="screen home-screen" id="home-screen" aria-labelledby="game-title">
+        <div class="home-top">
+          <div class="tiny-mark">灯会散场前 · 第 7 夜</div>
+          <button class="icon-button" id="home-settings" type="button" aria-label="设置">设</button>
+        </div>
+        <div class="title-lockup">
+          <div class="seal">羽</div>
+          <h1 id="game-title">一羽</h1>
+          <p class="title-en">YI YU · THE LAST LANTERN</p>
+          <p class="tagline">把毽子踢过灯影，<br />替晚归的人留一盏灯。</p>
+        </div>
+        <div class="home-actions">
+          <button class="primary-button" id="continue-button" type="button">
+            <span id="continue-label">开始守灯</span>
+            <span class="button-note" id="continue-note">第一夜 · 桥头</span>
+          </button>
+          <div class="mode-row">
+            <button class="mode-button" id="daily-button" type="button">
+              <span class="mode-icon">签</span>
+              <span>
+                <strong>今日灯签</strong>
+                <small id="daily-note">每日固定灯阵</small>
+              </span>
+            </button>
+            <button class="mode-button" id="endless-button" type="button">
+              <span class="mode-icon">巡</span>
+              <span>
+                <strong>长街巡演</strong>
+                <small id="endless-note">九十秒 · 三条命</small>
+              </span>
+            </button>
+          </div>
+          <div class="home-links">
+            <button class="text-button" id="chapters-button" type="button">章回</button>
+            <span aria-hidden="true">·</span>
+            <button class="text-button" id="records-button" type="button">灯谱</button>
+            <span aria-hidden="true">·</span>
+            <button class="text-button" id="how-to-button" type="button">玩法</button>
+          </div>
+        </div>
+        <p class="home-foot">
+          单手竖屏 · 灯会短局
+          <a href="./privacy.html" target="_blank" rel="noopener">隐私与支持</a>
+        </p>
+      </section>
+
+      <section class="screen list-screen" id="chapters-screen" aria-labelledby="chapters-title" hidden>
+        <header class="screen-header">
+          <button class="icon-button" data-go="home" type="button" aria-label="返回首页">←</button>
+          <div>
+            <p class="eyebrow">七回灯事</p>
+            <h2 id="chapters-title">章回</h2>
+          </div>
+          <div class="star-total" id="chapter-star-total">0 / 90</div>
+        </header>
+        <div class="chapter-scroll" id="chapter-list"></div>
+      </section>
+
+      <section class="screen list-screen" id="records-screen" aria-labelledby="records-title" hidden>
+        <header class="screen-header">
+          <button class="icon-button" data-go="home" type="button" aria-label="返回首页">←</button>
+          <div>
+            <p class="eyebrow">留在这里的东西</p>
+            <h2 id="records-title">灯谱</h2>
+          </div>
+          <div class="star-total" id="record-star-total">0 / 90</div>
+        </header>
+        <div class="records-scroll">
+          <section class="record-card wide">
+            <p class="eyebrow">守灯记录</p>
+            <div class="record-grid" id="record-grid"></div>
+          </section>
+          <section class="record-card">
+            <p class="eyebrow">灯会旧事</p>
+            <div class="chapter-stamps" id="chapter-stamps"></div>
+          </section>
+          <section class="record-card">
+            <p class="eyebrow">徽记</p>
+            <div class="badge-list" id="badge-list"></div>
+          </section>
+          <p class="fine-print">
+            所有记录只保存在当前浏览器。清除站点数据会一并抹去灯谱。
+          </p>
+        </div>
+      </section>
+
+      <section class="screen game-screen" id="game-screen" aria-label="游戏进行中" hidden>
+        <div class="hud" id="hud">
+          <div class="hud-top">
+            <button class="icon-button ghost" id="pause-button" type="button" aria-label="暂停">Ⅱ</button>
+            <div class="level-chip">
+              <span id="hud-chapter">一 · 桥头</span>
+              <strong id="hud-level">第一盏</strong>
+            </div>
+            <button class="icon-button ghost" id="sound-button" type="button" aria-label="声音开关">声</button>
+          </div>
+          <div class="hud-stats">
+            <div class="stat">
+              <span>得分</span>
+              <strong id="hud-score">0</strong>
+            </div>
+            <div class="stat center">
+              <span>灯</span>
+              <strong><b id="hud-lit">0</b><i>/</i><em id="hud-target">1</em></strong>
+            </div>
+            <div class="stat right">
+              <span>余时</span>
+              <strong id="hud-time">01:00</strong>
+            </div>
+          </div>
+          <div class="combo-line">
+            <div class="feathers" id="hud-lives" aria-label="剩余机会"></div>
+            <div class="combo" id="hud-combo">连踢 0</div>
+          </div>
+          <div class="wind-strip" id="wind-strip">
+            <span class="wind-arrow" id="wind-arrow">→</span>
+            <span id="wind-label">风歇</span>
+          </div>
+        </div>
+
+        <div class="gesture-hint" id="gesture-hint" aria-hidden="true">
+          <span class="gesture-line"></span>
+          <span class="gesture-text" id="gesture-text">向上划 · 发球</span>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <div class="modal-layer" id="modal-layer" hidden>
+        <section class="modal intro-modal" id="intro-modal" aria-labelledby="intro-title" hidden>
+          <button class="modal-close" data-close-modal type="button" aria-label="关闭">×</button>
+          <p class="eyebrow" id="intro-chapter">一 · 桥头</p>
+          <h2 id="intro-title">第一盏</h2>
+          <p class="intro-subtitle" id="intro-subtitle">风还没醒。</p>
+          <p class="story" id="intro-story"></p>
+          <div class="goal-row">
+            <div>
+              <span>点亮</span>
+              <strong id="intro-target">1 盏</strong>
+            </div>
+            <div>
+              <span>机会</span>
+              <strong id="intro-lives">2 羽</strong>
+            </div>
+            <div>
+              <span>风</span>
+              <strong id="intro-wind">无风</strong>
+            </div>
+          </div>
+          <p class="shot-note" id="intro-shot"></p>
+          <button class="primary-button" id="intro-start" type="button">
+            开始这一脚
+            <span class="button-note">踢亮灯笼，毽子别落地</span>
+          </button>
+        </section>
+
+        <section class="modal tutorial-modal" id="tutorial-modal" aria-labelledby="tutorial-title" hidden>
+          <p class="eyebrow">先试一脚</p>
+          <h2 id="tutorial-title">脚到，毽子才会到</h2>
+          <div class="tutorial-art" aria-hidden="true">
+            <div class="tutorial-body"></div>
+            <div class="tutorial-foot"></div>
+            <div class="tutorial-shuttle">羽</div>
+            <div class="tutorial-arrow">↑</div>
+          </div>
+          <ol class="tutorial-steps">
+            <li><b>按住</b>屏幕，脚会跟着你的手指走。</li>
+            <li><b>向上划</b>把毽子踢起，竖划踢得高，斜划踢得远。</li>
+            <li><b>接住落点</b>，让毽子穿过灯笼。落地会少一片羽毛。</li>
+          </ol>
+          <button class="primary-button" id="tutorial-start" type="button">明白了，开踢</button>
+        </section>
+
+        <section class="modal login-modal" id="login-modal" aria-labelledby="login-title" hidden>
+          <p class="eyebrow">TapTap 灯会入口</p>
+          <h2 id="login-title">先认一认人</h2>
+          <p class="modal-copy">
+            使用 TapTap 账号进入灯会。游戏不会读取头像、昵称或好友，登录凭证也不会写入存档。
+          </p>
+          <div class="stack-actions">
+            <button class="primary-button" id="tap-login" type="button">TapTap 登录</button>
+            <button class="secondary-button" id="skip-login" type="button">直接开踢</button>
+          </div>
+          <p class="fine-print" id="login-status">灯谱仍然只保存在这台设备上。</p>
+        </section>
+
+        <section class="modal pause-modal" id="pause-modal" aria-labelledby="pause-title" hidden>
+          <p class="eyebrow">歇一口气</p>
+          <h2 id="pause-title">暂停</h2>
+          <p class="modal-copy">灯还亮着，风也还在等。</p>
+          <div class="stack-actions">
+            <button class="primary-button" id="resume-button" type="button">继续</button>
+            <button class="secondary-button" id="restart-button" type="button">重新开踢</button>
+            <button class="secondary-button" id="quit-button" type="button">回到章回</button>
+          </div>
+        </section>
+
+        <section class="modal result-modal" id="result-modal" aria-labelledby="result-title" hidden>
+          <p class="eyebrow" id="result-eyebrow">灯亮了</p>
+          <h2 id="result-title">今夜收灯</h2>
+          <div class="result-stars" id="result-stars" aria-label="星级"></div>
+          <p class="result-line" id="result-line">你替这条街留住了光。</p>
+          <div class="result-score">
+            <span>本夜得分</span>
+            <strong id="result-score">0</strong>
+          </div>
+          <div class="result-grid">
+            <div><span>踢起</span><strong id="result-kicks">0</strong></div>
+            <div><span>最高连踢</span><strong id="result-combo">0</strong></div>
+            <div><span>正中脚心</span><strong id="result-perfect">0</strong></div>
+            <div><span>落地</span><strong id="result-misses">0</strong></div>
+          </div>
+          <div class="best-line" id="best-line"></div>
+          <div class="stack-actions">
+            <button class="primary-button" id="result-next" type="button">下一盏</button>
+            <button class="secondary-button" id="result-retry" type="button">再踢一次</button>
+            <button class="secondary-button" id="ending-button" type="button" hidden>看完这一夜</button>
+            <button class="secondary-button" id="result-share" type="button">分享这一夜</button>
+            <button class="text-button" id="result-back" type="button">回到章回</button>
+          </div>
+        </section>
+
+        <section class="modal ending-modal" id="ending-modal" aria-labelledby="ending-title" hidden>
+          <p class="eyebrow">灯会散场</p>
+          <h2 id="ending-title">灯都亮了</h2>
+          <p class="story">
+            最后一阵风停下来。桥头、纸坊、河灯、戏台和塔影都亮了，
+            晚归的人顺着灯走回城里。守灯人把毽子收进木盒，说明年还在这里等。
+          </p>
+          <div class="ending-stats" id="ending-stats"></div>
+          <div class="stack-actions">
+            <button class="primary-button" id="ending-trial" type="button">去走七道试炼</button>
+            <button class="secondary-button" id="ending-back" type="button">回到章回</button>
+          </div>
+        </section>
+
+        <section class="modal settings-modal" id="settings-modal" aria-labelledby="settings-title" hidden>
+          <button class="modal-close" data-close-modal type="button" aria-label="关闭">×</button>
+          <p class="eyebrow">小摊上的开关</p>
+          <h2 id="settings-title">设置</h2>
+          <label class="toggle-row">
+            <span><b>音效</b><small>毽羽、灯笼和风</small></span>
+            <input type="checkbox" id="setting-sound" />
+            <i aria-hidden="true"></i>
+          </label>
+          <label class="toggle-row">
+            <span><b>减少动效</b><small>减少粒子和镜头晃动</small></span>
+            <input type="checkbox" id="setting-motion" />
+            <i aria-hidden="true"></i>
+          </label>
+          <button class="secondary-button" id="replay-howto" type="button">再看一次玩法</button>
+          <button class="secondary-button" id="about-button" type="button">关于一羽</button>
+          <button class="secondary-button" id="install-button" type="button" hidden>安装到主屏幕</button>
+          <button class="secondary-button" id="backup-button" type="button">备份 / 恢复灯谱</button>
+          <button class="secondary-button" id="account-button" type="button" hidden>TapTap 账号</button>
+          <a class="secondary-button legal-link" href="./privacy.html" target="_blank" rel="noopener">隐私与支持</a>
+          <button class="danger-text" id="reset-save" type="button">清除本地记录</button>
+          <p class="fine-print">TapTap 版本可使用平台账号进入；灯谱保存在本机，不含联网排行榜。</p>
+          <p class="fine-print" id="app-version">版本 0.9.2 · TapTap H5</p>
+        </section>
+
+        <section class="modal howto-modal" id="howto-modal" aria-labelledby="howto-title" hidden>
+          <button class="modal-close" data-close-modal type="button" aria-label="关闭">×</button>
+          <p class="eyebrow">一只脚，一条街</p>
+          <h2 id="howto-title">怎么踢</h2>
+          <div class="howto-list">
+            <p><b>按住</b>屏幕任意位置，脚会立即移向那一边。</p>
+            <p><b>向上划</b>踢起毽子。划得越长，踢得越高；斜着划，毽子会往另一边走。</p>
+            <p><b>穿过灯笼</b>就会点亮它。灯笼有高低远近，风会改变毽子的落点。</p>
+            <p><b>脚要追着落点</b>。脚离毽子太远就接不到，毽子落地会少一片羽毛。</p>
+          </div>
+          <p class="shot-note">电脑上也可以用方向键移动、空格踢起、Esc 暂停。</p>
+          <button class="primary-button" data-close-modal type="button">回去踢一脚</button>
+        </section>
+
+        <section class="modal credits-modal" id="credits-modal" aria-labelledby="credits-title" hidden>
+          <button class="modal-close" data-close-modal type="button" aria-label="关闭">×</button>
+          <p class="eyebrow">木盒里的字</p>
+          <h2 id="credits-title">关于一羽</h2>
+          <p class="modal-copy">一款关于灯会散场、晚归的人和一只脚的小游戏。</p>
+          <div class="about-list">
+            <p><b>制作</b><span>一羽项目</span></p>
+            <p><b>程序 / 关卡 / 美术 / 音效</b><span>项目内原创实现</span></p>
+            <p><b>技术</b><span>Canvas 2D · ES Modules · Web Audio</span></p>
+            <p><b>版本</b><span id="about-version">0.9.2</span></p>
+          </div>
+          <p class="fine-print">没有第三方图片、音乐、音效或字体文件。</p>
+          <a class="secondary-button legal-link" href="./privacy.html" target="_blank" rel="noopener">隐私与支持</a>
+        </section>
+
+        <section class="modal backup-modal" id="backup-modal" aria-labelledby="backup-title" hidden>
+          <button class="modal-close" data-close-modal type="button" aria-label="关闭">×</button>
+          <p class="eyebrow">把灯谱带走</p>
+          <h2 id="backup-title">备份 / 恢复</h2>
+          <p class="modal-copy">存档只保存在本机。换浏览器或清理站点数据前，可以先复制这段备份码。</p>
+          <label class="fine-print" for="backup-code">灯谱备份码</label>
+          <textarea id="backup-code" class="backup-code" rows="4" spellcheck="false" aria-label="灯谱备份码"></textarea>
+          <div class="stack-actions">
+            <button class="primary-button" id="copy-save" type="button">复制备份码</button>
+            <button class="secondary-button" id="import-save-button" type="button">用输入框内容恢复</button>
+          </div>
+          <p class="fine-print">恢复会覆盖当前灯谱。备份码不包含账号、广告或设备信息。</p>
+        </section>
+      </div>
+
+      <div class="desktop-note" aria-hidden="true">
+        <span>一羽</span>
+        <p>竖屏单手游戏。把窗口缩窄，或在手机上添加到主屏幕。</p>
+      </div>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

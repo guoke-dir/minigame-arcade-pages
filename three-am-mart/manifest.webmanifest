@@ -1,0 +1,33 @@
+{
+  "name": "末班加油站",
+  "short_name": "末班加油站",
+  "description": "白鹭坡公路旁的夜间补给站。看车牌、认油枪、核对值班卡，守到天亮。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061112",
+  "theme_color": "#061112",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./store/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./store/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./store/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

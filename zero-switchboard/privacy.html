@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#06100c" />
+    <title>隐私与适龄说明 · 零点总机</title>
+    <style>
+      :root { color-scheme: dark; --ink: #efe2c5; --muted: #9eb4a4; --amber: #d8a653; --green: #8ecda9; }
+      * { box-sizing: border-box; }
+      body {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+        background: #06100c;
+        color: var(--ink);
+        font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+        line-height: 1.8;
+      }
+      h1 { margin: 0 0 4px; font-size: 30px; font-weight: 500; }
+      h2 { margin: 30px 0 8px; color: var(--amber); font-size: 18px; font-weight: 500; }
+      p, li { color: var(--muted); font-size: 14px; }
+      a { color: var(--green); }
+      .meta { padding-bottom: 18px; border-bottom: 1px solid rgba(142, 205, 169, 0.2); font-family: monospace; font-size: 11px; }
+      .notice { padding: 12px 14px; border: 1px solid rgba(216, 166, 83, 0.35); border-radius: 8px; color: var(--ink); }
+      .back { display: inline-block; margin-top: 28px; padding: 10px 16px; border: 1px solid rgba(142, 205, 169, 0.35); border-radius: 7px; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <h1>隐私与适龄说明</h1>
+    <p class="meta">《零点总机：十三号插孔》 · 版本 <span data-release-version>0.9.1</span> · 更新日期 2026-11-28</p>
+    <p class="notice" data-release-notice>本页是上线候选版的隐私说明。正式发布前必须填写真实运营主体和联系邮箱，并完成平台要求的隐私保护指引审核。</p>
+
+    <h2>1. 适龄提示</h2>
+    <p>本作包含悬疑、夜间惊吓和轻度压迫氛围，不含血腥画面、赌博、充值或陌生人社交。含悬疑、惊吓与深夜氛围，建议 12 岁以上玩家体验。正式平台发布时以平台审核通过的适龄提示为准。</p>
+
+    <h2>2. 保存哪些数据</h2>
+    <p>游戏在浏览器本地保存夜班进度、事件簿、每日连签、设置、统计和匿名玩法记录。匿名安装 ID 以 <code>pt_</code> 开头，用于区分同一台浏览器上的记录，不包含姓名、电话、邮箱或设备指纹。</p>
+
+    <h2>3. 数据用途</h2>
+    <p>本地数据只用于恢复游戏进度、展示统计和生成玩家主动导出的匿名试玩记录。游戏不会自动把记录上传到服务器，也不会建立账号或广告画像。</p>
+
+    <h2>4. 权限</h2>
+    <p>游戏不申请定位、通讯录、相机、麦克风、相册或系统通知权限。分享只在玩家主动点击时调用系统分享；下载的小票和 JSON 由浏览器保存到本地。</p>
+
+    <h2>5. 数据保留与删除</h2>
+    <p>匿名事件最多保留最近 600 条。玩家可以在设置中导出记录、删除全部本地数据或撤回隐私同意。删除操作会移除班次、最佳星级、徽章、结局、设置、匿名记录和同意状态；清除浏览器站点数据也会产生相同效果。</p>
+
+    <h2>6. 未成年人</h2>
+    <p>建议未成年人在监护人知情下体验。游戏不提供付费、抽奖、陌生人聊天或公开排行榜。正式平台发布时还需按平台要求配置未成年人保护和适龄提示。</p>
+
+    <h2>7. 运营与联系</h2>
+    <p>运营主体：<span data-operator>发布主体待配置</span><br />联系邮箱：<span data-contact>发布前待配置</span></p>
+    <p data-release-contact-note>正式发布前，必须以实际运营主体名称和有效邮箱替换以上占位信息。</p>
+
+    <a class="back" href="./">返回游戏</a>
+    <a class="back" href="./support.html">帮助与支持</a>
+    <script type="module" src="./src/privacy.js"></script>
+  </body>
+</html>
