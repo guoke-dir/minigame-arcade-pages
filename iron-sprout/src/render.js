@@ -1,5 +1,5 @@
-import { hexToPixel, pixelToHex, corners } from "./hex.js?v=21";
-import { BIOMES } from "./content.js?v=21";
+import { hexToPixel, pixelToHex, corners } from "./hex.js?v=22";
+import { BIOMES } from "./content.js?v=22";
 
 const TAU = Math.PI * 2;
 

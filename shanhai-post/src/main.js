@@ -11,7 +11,6 @@ import {
 import {
   activeCharacterEvent,
   activeCharacter,
-  availableFood,
   buildAssessment,
   canAfford,
   canBuildRoute,
@@ -19,11 +18,11 @@ import {
   characterEventOnDuty,
   dispatch,
   effectiveBuildCost,
+  foodPlan,
   isReachable,
   offerFoodDiscount,
   offerReward,
   pathForDestination,
-  reservedFood,
   routeTravelDays,
   travelEstimate,
 } from "./engine.js?v=28";
@@ -271,9 +270,17 @@ function render() {
   elements.money.textContent = state.money;
   elements.food.textContent = state.food;
   elements.reputation.textContent = state.reputation;
-  const reserved = reservedFood(state);
-  elements.foodReserve.textContent = reserved ? `已预占 ${reserved}` : "";
-  elements.foodReserve.classList.toggle("visible", reserved > 0);
+  const plan = foodPlan(state);
+  const foodDetail = plan.reserved
+    ? `可用 ${plan.available} · 占 ${plan.reserved}`
+    : plan.waitingCount
+      ? `可用 ${plan.available} · 候 ${plan.waitingCount} 队`
+      : "";
+  elements.foodReserve.textContent = foodDetail;
+  elements.foodReserve.classList.toggle("visible", Boolean(foodDetail));
+  elements.foodReserve
+    .closest(".resource")
+    .classList.toggle("has-detail", Boolean(foodDetail));
   map.update(state, selected);
   updateMapNote();
 
@@ -460,6 +467,7 @@ function renderBrief() {
         <strong>${accepted.filter((team) => team.status === "traveling").length} / ${accepted.filter((team) => team.status === "waiting").length}</strong>
       </div>
     </div>
+    ${renderFoodPlan()}
     ${
       openOffers.length
         ? `<div class="section-line"><span>今日委托</span><small>${openOffers.length} 条</small></div>
@@ -478,6 +486,34 @@ function renderBrief() {
         <span aria-hidden="true">→</span>
       </button>
     </div>
+  `;
+}
+
+function renderFoodPlan() {
+  const plan = foodPlan(state);
+  const status = plan.shortfall
+    ? `缺 ${plan.shortfall}`
+    : plan.waitingCount
+      ? "可以放行"
+      : "今日无候行";
+  return `
+    <section class="food-plan" aria-label="粮草安排">
+      <div class="food-plan-head">
+        <span>今日粮草</span>
+        <strong>${status}</strong>
+      </div>
+      <div class="food-plan-stats">
+        <span><small>库存</small><strong>${plan.stock}</strong></span>
+        <span><small>在途预占</small><strong>${plan.reserved}</strong></span>
+        <span><small>可用</small><strong>${plan.available}</strong></span>
+        <span><small>候行 ${plan.waitingCount} 队</small><strong>${plan.waitingNeed}</strong></span>
+      </div>
+      ${
+        plan.shortfall
+          ? `<p class="food-plan-warning">按当前可用粮，日结放行时还差 ${plan.shortfall} 粮；后队会继续在驿中候行。</p>`
+          : `<p>日结时先为在途队伍保留粮草，抵达后再正式扣除；可用粮会随队伍出发即时变化。</p>`
+      }
+    </section>
   `;
 }
 
@@ -648,8 +684,13 @@ function renderHelp() {
       <h3>4. 断路只能抢修或等</h3>
       <p>路上出现红色感叹号，表示断路，没有绕行路线。当天可以抢修一次；不抢修就按日等待自然恢复。已经出发的队伍会停在前一个据点。</p>
     </div>
+    <div class="help-block help-block-food">
+      <h3>5. 粮草在放行时预占</h3>
+      <p>委托上的「X 粮」是队伍走完整条路线的消耗。接单时只定下路线和粮耗；点「结束第 N 日」放行时，系统才为队伍预占粮草，到达目的地后才正式扣除。</p>
+      <p>可用粮不足时，排在前面的队伍先走，后面的队伍会留在山门驿候行。上方粮草旁会显示「可用 / 占」，晨报里也会列出库存、在途预占和候行需求。</p>
+    </div>
     <div class="help-block">
-      <h3>5. 当值人物决定今日侧重点</h3>
+      <h3>6. 当值人物决定今日侧重点</h3>
       <p>点右上角人物牌可以换人：工首省修路和建站路费，驿丞提高当天下单的赏金，渡娘减少当天下单的粮耗。开工、接单或抢修后，今天的人物锁定到明日。人物还会在特定日子提出驿事，处理时要在钱、粮和信誉之间取舍。</p>
     </div>
     <div class="help-example">第一局照着走：点「① 山道」→「快修开工」→「结束第 1 日」→ 第 2 日接青石城委托。</div>
@@ -719,6 +760,11 @@ function renderOffer(offer) {
   const estimate = path
     ? travelEstimate(state, { ...offer, path, foodDiscount })
     : null;
+  const food = foodPlan(state);
+  const plannedFood = Math.max(0, food.available - food.waitingNeed);
+  const foodShortfall = estimate
+    ? Math.max(0, estimate.food - plannedFood)
+    : 0;
   const locked = !path;
   return `
     <article class="offer-card ${locked ? "locked" : ""}">
@@ -734,6 +780,13 @@ function renderOffer(offer) {
         <span>截止第 ${offer.deadline} 日</span>
         <span>${locked ? "路线未通" : `约 ${estimate.days} 日 · ${estimate.food} 粮${foodDiscount ? `（${character.title} -${foodDiscount}）` : ""}`}</span>
         <span>${config.description}</span>
+        ${
+          foodShortfall
+            ? `<span class="offer-supply warning">当前放行粮不足 ${foodShortfall} 粮，接单后会候行。</span>`
+            : food.waitingNeed
+              ? `<span class="offer-supply">排在已有候行队伍之后，日结时按顺序放行。</span>`
+              : ""
+        }
       </div>
       <div class="offer-actions">
         ${

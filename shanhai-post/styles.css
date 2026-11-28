@@ -268,6 +268,17 @@ button:focus-visible,
   display: inline;
 }
 
+.resource.has-detail > span:not(.resource-icon) {
+  display: none;
+}
+
+.resource.has-detail small.visible {
+  color: #6f7052;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .resource-icon {
   display: grid;
   width: 25px;
@@ -1006,6 +1017,18 @@ button:focus-visible,
   color: #8b795f;
 }
 
+.offer-meta .offer-supply {
+  width: 100%;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(112, 86, 50, 0.16);
+  color: #557163;
+  font-weight: 700;
+}
+
+.offer-meta .offer-supply.warning {
+  color: #9c4f3c;
+}
+
 .offer-actions {
   display: flex;
   justify-content: flex-end;
@@ -1177,6 +1200,74 @@ button:focus-visible,
   color: #6d5b43;
   font-size: 14px;
   line-height: 1.45;
+}
+
+.food-plan {
+  margin: 9px 0 10px;
+  padding: 10px 11px;
+  border: 1px solid rgba(99, 111, 77, 0.25);
+  border-radius: 10px;
+  background: rgba(239, 237, 217, 0.78);
+}
+
+.food-plan-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: #496052;
+}
+
+.food-plan-head span {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.food-plan-head strong {
+  color: #31584e;
+  font-size: 15px;
+}
+
+.food-plan-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.food-plan-stats span {
+  min-width: 0;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: rgba(255, 251, 239, 0.64);
+}
+
+.food-plan-stats small {
+  display: block;
+  overflow: hidden;
+  color: #7c6b52;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.food-plan-stats strong {
+  display: block;
+  margin-top: 2px;
+  color: #3e4f42;
+  font-size: 14px;
+}
+
+.food-plan > p {
+  margin: 7px 0 0;
+  color: #687054;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.food-plan > p.food-plan-warning {
+  color: #9a4c39;
+  font-weight: 700;
 }
 
 .character-roster {
@@ -1419,6 +1510,11 @@ button:focus-visible,
   color: #65543e;
   font-size: 14px;
   line-height: 1.5;
+}
+
+.help-block-food {
+  border-left-color: #557163;
+  background: rgba(231, 236, 214, 0.52);
 }
 
 .help-example {

@@ -1,5 +1,5 @@
-import { buildPath, distance, keyOf, neighbors, ring } from "./hex.js?v=21";
-import { BIOME_ORDER, BIOMES } from "./content.js?v=21";
+import { buildPath, distance, keyOf, neighbors, ring } from "./hex.js?v=22";
+import { BIOME_ORDER, BIOMES } from "./content.js?v=22";
 
 export const WORLD_SEED = 0x1a2b3c4d;
 export const INITIAL_REVEAL_RADIUS = 2;

@@ -124,6 +124,10 @@ export class Sound {
     } else if (kind === "command") {
       this.tone({ frequency: 490, endFrequency: 740, duration: 0.07, type: "triangle", volume: 0.035 });
       this.tone({ frequency: 980, endFrequency: 1180, duration: 0.06, type: "sine", volume: 0.022, delay: 0.07 });
+    } else if (kind === "phase") {
+      this.tone({ frequency: 118, endFrequency: 64, duration: 0.32, type: "sawtooth", volume: 0.042 });
+      this.tone({ frequency: 236, endFrequency: 148, duration: 0.26, type: "triangle", volume: 0.03, delay: 0.07 });
+      this.noiseBurst({ duration: 0.3, volume: 0.025, frequency: 480 });
     } else if (kind === "sting") {
       this.tone({ frequency: 1320, endFrequency: 760, duration: 0.055, type: "triangle", volume: 0.022 });
       this.noiseBurst({ duration: 0.035, volume: 0.014, frequency: 2800 });

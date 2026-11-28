@@ -18,8 +18,8 @@ import {
   supportReason,
   tick,
   turretReason,
-} from "./engine.js?v=21";
-import { CONTRACTS, LANDMARKS, UNLOCKS, WEATHERS, WORLD_EVENTS } from "./content.js?v=21";
+} from "./engine.js?v=22";
+import { CONTRACTS, LANDMARKS, UNLOCKS, WEATHERS, WORLD_EVENTS } from "./content.js?v=22";
 import {
   META_KEY,
   contractProgress,
@@ -29,11 +29,11 @@ import {
   settleMeta,
   startRun,
   unlockedIds,
-} from "./meta.js?v=21";
-import { clearSave, getStorage, loadGameDetails, saveGame } from "./storage.js?v=21";
-import { Renderer } from "./render.js?v=21";
-import { Sound } from "./audio.js?v=21";
-import { AdaptiveQuality, detectDeviceProfile } from "./device.js?v=21";
+} from "./meta.js?v=22";
+import { clearSave, getStorage, loadGameDetails, saveGame } from "./storage.js?v=22";
+import { Renderer } from "./render.js?v=22";
+import { Sound } from "./audio.js?v=22";
+import { AdaptiveQuality, detectDeviceProfile } from "./device.js?v=22";
 
 const canvas = document.querySelector("#board");
 const toolButtons = [...document.querySelectorAll(".tool[data-tool]")];
@@ -162,6 +162,7 @@ function updateHud() {
     game.combatFocus ? `${game.combatFocus.type}${game.combatFocus.id}${Math.ceil(game.combatFocus.remaining)}` : "-",
     game.enemies.length,
     game.enemyNests.length,
+    game.enemyNests.map((nest) => `${nest.variant}${nest.phase || 1}${nest.hp}`).join("."),
     game.coreHp,
     game.outcome,
     game.foreman.state,
@@ -279,13 +280,18 @@ function updateHud() {
   const combatFocusText = game.combatFocus
     ? `集火${game.combatFocus.type === "nest" ? "敌巢" : "锈虫"}，剩余 ${Math.ceil(game.combatFocus.remaining)} 秒`
     : "无集火目标";
+  const nestPhaseText = game.enemyNests.length
+    ? game.enemyNests
+      .map((nest) => `${nest.variant === "boss" ? "\u9996\u9886\u5de2" : "\u9508\u5de2"}\u9636\u6bb5 ${nest.phase || 1}/${nest.variant === "boss" ? 3 : 2}`)
+      .join("\uff0c")
+    : "\u65e0\u654c\u5de2";
   canvas.setAttribute(
     "aria-label",
     `锈原地图。铜栓 ${game.resources.bolt}，纤维 ${game.resources.fiber}，电芯 ${game.resources.cell}。` +
       `信标 ${game.beacons.length}，采集蚁 ${game.units.length}，哨戒针 ${game.turrets.length}。` +
       `蜂哨台 ${waspHives}，巡哨蜂 ${game.wasps.length}，${waspCharge}。` +
       `${harvestFocusText}；${combatFocusText}。` +
-      `锈虫 ${game.enemies.length}，未清除敌巢 ${game.enemyNests.length}。` +
+      `锈虫 ${game.enemies.length}，未清除敌巢 ${game.enemyNests.length}，${nestPhaseText}。` +
       `工长${foremanState}，耐久 ${game.foreman.hp}/${game.foreman.maxHp}。${outcomeText}`,
   );
 }
@@ -916,6 +922,20 @@ function handleEvents() {
       setTool("turret", { quiet: true });
       showGuide("turret", 6200);
       live.textContent = "雾边出现锈蚀巢穴，需要架设哨戒针";
+    } else if (event.type === "nestPhase") {
+      sound.play("phase");
+      showWorldEvent(
+        event.variant === "boss" ? "boss" : "swarm",
+        event.variant === "boss"
+          ? `\u9996\u9886\u5de2\u8fdb\u5165\u7b2c ${event.phase} \u9636\u6bb5`
+          : `\u9508\u5de2\u8fdb\u5165\u7b2c ${event.phase} \u9636\u6bb5`,
+        event.variant === "boss" ? 2400 : 1800,
+      );
+      live.textContent = event.variant === "boss"
+        ? `\u9996\u9886\u5de2\u51fa\u73b0\u65b0\u5f62\u6001\uff0c\u9632\u5b88\u538b\u529b\u4e0a\u5347`
+        : `\u9508\u5de2\u5916\u58f3\u7834\u88c2\uff0c\u51fa\u602a\u52a0\u5feb`;
+      hudSignature = "";
+      updateHud();
     } else if (event.type === "enemySpawn") {
       sound.play("alarm");
     } else if (event.type === "enemyTelegraph") {

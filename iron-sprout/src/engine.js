@@ -1,11 +1,11 @@
-import { distance, keyOf, roundAxial } from "./hex.js?v=21";
-import { createWorld, isFogEdge, random01, WORLD_SEED } from "./world.js?v=21";
+import { distance, keyOf, roundAxial } from "./hex.js?v=22";
+import { createWorld, isFogEdge, random01, WORLD_SEED } from "./world.js?v=22";
 import {
   WEATHER_ORDER,
   WEATHERS,
   WORLD_EVENT_ORDER,
   WORLD_EVENTS,
-} from "./content.js?v=21";
+} from "./content.js?v=22";
 
 export const SAVE_VERSION = 1;
 export const BEACON_RANGE = 2;
@@ -59,6 +59,26 @@ const NEST_VARIANTS = Object.freeze({
   brood: ["louse", "swarm", "louse", "burrower"],
   spitter: ["spitter", "louse", "burrower", "swarm"],
   boss: ["spitter", "swarm", "burrower", "louse", "spitter", "swarm"],
+});
+const NEST_PHASE_SEQUENCES = Object.freeze({
+  brood: Object.freeze([
+    Object.freeze(["louse", "swarm", "louse", "burrower"]),
+    Object.freeze(["swarm", "burrower", "louse", "swarm"]),
+  ]),
+  spitter: Object.freeze([
+    Object.freeze(["spitter", "louse", "burrower", "swarm"]),
+    Object.freeze(["spitter", "swarm", "spitter", "burrower"]),
+  ]),
+  boss: Object.freeze([
+    Object.freeze(["spitter", "swarm", "burrower", "louse"]),
+    Object.freeze(["spitter", "burrower", "spitter", "louse"]),
+    Object.freeze(["swarm", "burrower", "swarm", "spitter"]),
+  ]),
+});
+const NEST_PHASE_INTERVALS = Object.freeze({
+  brood: Object.freeze([ENEMY_SPAWN_INTERVAL, 6.6]),
+  spitter: Object.freeze([ENEMY_SPAWN_INTERVAL, 6.9]),
+  boss: Object.freeze([6.5, 5, 3.8]),
 });
 const ENEMY_KIND_SET = new Set(Object.keys(ENEMY_KINDS));
 
@@ -605,6 +625,7 @@ function spawnEnemyNest(game, q, r, variant = null) {
     maxHp,
     timer: isBoss ? 4.5 : ENEMY_GRACE,
     variant: variant || (game.stats.enemyNestsSpawned === 0 ? "brood" : "spitter"),
+    phase: 1,
     spawnCount: 0,
   };
   game.enemyNests.push(nest);
@@ -1638,7 +1659,9 @@ function updateEnemy(game, enemy, dt) {
 }
 
 function nextEnemyKind(nest) {
-  const sequence = NEST_VARIANTS[nest.variant] || NEST_VARIANTS.brood;
+  const phases = NEST_PHASE_SEQUENCES[nest.variant] || NEST_PHASE_SEQUENCES.brood;
+  const phaseIndex = Math.max(0, Math.min(phases.length - 1, (nest.phase || 1) - 1));
+  const sequence = phases[phaseIndex] || NEST_VARIANTS.brood;
   const kind = sequence[nest.spawnCount % sequence.length];
   nest.spawnCount += 1;
   return kind;
@@ -1671,8 +1694,62 @@ function spawnEnemy(game, nest, kind) {
   emit(game, { type: "enemySpawn", nestId: nest.id, kind });
 }
 
+function maxNestPhase(nest) {
+  return nest.variant === "boss" ? 3 : 2;
+}
+
+function phaseForNestHp(nest) {
+  if (nest.variant === "boss") {
+    if (nest.hp * 3 <= nest.maxHp) return 3;
+    if (nest.hp * 3 <= nest.maxHp * 2) return 2;
+    return 1;
+  }
+  return nest.hp * 2 <= nest.maxHp ? 2 : 1;
+}
+
+function nestSpawnInterval(nest) {
+  const intervals = NEST_PHASE_INTERVALS[nest.variant] || NEST_PHASE_INTERVALS.brood;
+  return intervals[Math.max(0, Math.min(intervals.length - 1, (nest.phase || 1) - 1))];
+}
+
+function syncNestPhase(game, nest) {
+  const required = Math.max(1, Math.min(maxNestPhase(nest), phaseForNestHp(nest)));
+  const current = Math.max(1, Math.min(maxNestPhase(nest), safeInt(nest.phase, 1, 1, maxNestPhase(nest))));
+  if (required <= current) {
+    nest.phase = current;
+    return false;
+  }
+  nest.phase = required;
+  addFx(game, {
+    type: "nestPhase",
+    q: nest.q,
+    r: nest.r,
+    variant: nest.variant,
+    phase: required,
+    duration: nest.variant === "boss" ? 1.8 : 1.15,
+  });
+  emit(game, {
+    type: "nestPhase",
+    id: nest.id,
+    q: nest.q,
+    r: nest.r,
+    variant: nest.variant,
+    phase: required,
+  });
+  const cap = nest.variant === "boss" ? BOSS_ENEMY_PER_NEST : ENEMY_PER_NEST;
+  let alive = game.enemies.filter((enemy) => enemy.nestId === nest.id).length;
+  const reinforcements = required >= 3 ? 2 : 1;
+  for (let index = 0; index < reinforcements && alive < cap; index += 1) {
+    spawnEnemy(game, nest, nextEnemyKind(nest));
+    alive += 1;
+  }
+  nest.timer = Math.min(Math.max(0.4, nest.timer), nestSpawnInterval(nest));
+  return true;
+}
+
 function updateEnemyNests(game, dt) {
   for (const nest of game.enemyNests) {
+    syncNestPhase(game, nest);
     nest.timer -= dt;
     if (nest.timer > 0) continue;
     const alive = game.enemies.filter((enemy) => enemy.nestId === nest.id).length;
@@ -1684,7 +1761,7 @@ function updateEnemyNests(game, dt) {
         spawnEnemy(game, nest, kind);
       }
     }
-    nest.timer = nest.variant === "boss" ? 6.5 : ENEMY_SPAWN_INTERVAL;
+    nest.timer = nestSpawnInterval(nest);
   }
 }
 
@@ -1985,6 +2062,8 @@ function updateTurrets(game, dt) {
       if (target.hp <= 0) killEnemy(game, target);
     } else if (target.hp <= 0) {
       removeEnemyNest(game, target);
+    } else {
+      syncNestPhase(game, target);
     }
   }
 }
@@ -2115,7 +2194,7 @@ export function serialize(game) {
       state: wasp.state === "recharge" ? "recharge" : "patrol",
       timer: Math.max(0, Number(wasp.timer) || 0),
     })),
-    enemyNests: game.enemyNests.map(({ id, q, r, hp, maxHp, timer, variant, spawnCount }) => ({
+    enemyNests: game.enemyNests.map(({ id, q, r, hp, maxHp, timer, variant, phase, spawnCount }) => ({
       id,
       q,
       r,
@@ -2123,6 +2202,7 @@ export function serialize(game) {
       maxHp,
       timer,
       variant,
+      phase,
       spawnCount,
     })),
     enemies: game.enemies.map((enemy) => ({
@@ -2362,14 +2442,21 @@ export function deserialize(raw, seed = WORLD_SEED) {
       occupied.add(k);
       const variant = NEST_VARIANTS[saved.variant] ? saved.variant : game.enemyNests.length === 0 ? "brood" : "spitter";
       const nestMaxHp = variant === "boss" ? BOSS_NEST_HP : ENEMY_NEST_HP;
+      const nestHp = safeInt(saved.hp, nestMaxHp, 1, nestMaxHp);
+      const phaseLimit = variant === "boss" ? 3 : 2;
+      const phase = Math.max(
+        phaseForNestHp({ variant, hp: nestHp, maxHp: nestMaxHp }),
+        safeInt(saved.phase, 1, 1, phaseLimit),
+      );
       game.enemyNests.push({
         id: safeInt(saved.id, game.nextId++, 1),
         q,
         r,
-        hp: safeInt(saved.hp, nestMaxHp, 1, nestMaxHp),
+        hp: nestHp,
         maxHp: nestMaxHp,
         timer: Math.max(0, Number(saved.timer) || 0),
         variant,
+        phase,
         spawnCount: safeInt(saved.spawnCount, 0, 0, 999),
       });
       if (variant === "boss") game.bossSpawned = true;

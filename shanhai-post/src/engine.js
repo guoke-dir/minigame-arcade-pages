@@ -120,6 +120,24 @@ export function availableFood(state) {
   return Math.max(0, state.food - reservedFood(state));
 }
 
+export function foodPlan(state) {
+  const reserved = reservedFood(state);
+  const available = availableFood(state);
+  const waiting = state.teams.filter((team) => team.status === "waiting");
+  const waitingNeed = waiting.reduce(
+    (total, team) => total + travelEstimate(state, team).food,
+    0,
+  );
+  return {
+    stock: state.food,
+    reserved,
+    available,
+    waitingCount: waiting.length,
+    waitingNeed,
+    shortfall: Math.max(0, waitingNeed - available),
+  };
+}
+
 export function findPath(state, from, to) {
   if (from === to) return [];
   const adjacency = new Map();
@@ -225,7 +243,10 @@ export function canBuildStation(state, stationId) {
 }
 
 export function canAfford(state, cost) {
-  return state.money >= cost.money && availableFood(state) >= cost.food;
+  return (
+    state.money >= (cost.money || 0) &&
+    availableFood(state) >= (cost.food || 0)
+  );
 }
 
 export function activeCharacter(state) {
@@ -269,8 +290,8 @@ export function activeCharacterEvent(state) {
 }
 
 function spend(state, cost) {
-  state.money -= cost.money;
-  state.food -= cost.food;
+  state.money -= cost.money || 0;
+  state.food -= cost.food || 0;
 }
 
 function recordDecision(state, text) {
