@@ -30,6 +30,7 @@ import {
   PLAYTEST_TARGET_PLAYERS,
 } from "./playtest-review.js";
 import { RELEASE_CONFIG } from "./release-config.js";
+import { RewardedAdController } from "./ads.js";
 import { buildSaveBackup, parseSaveBackup } from "./save-backup.js";
 import {
   appendDiagnosticError,
@@ -82,6 +83,10 @@ function loadProfile() {
 
 const game = new Game(loadProfile());
 const audio = new SoundKit(game.profile.sound, game.profile.volume);
+const rewardedAds = new RewardedAdController(
+  RELEASE_CONFIG.rewardedAdUnitId,
+  globalThis.tap,
+);
 let selectedNight = Math.min(
   STORY_FINAL_NIGHT,
   Math.max(1, game.profile.unlockedNight),
@@ -102,6 +107,7 @@ let reviewUnreadableFiles = 0;
 let installPromptEvent = null;
 let pendingSaveRestore = null;
 let runtimeErrors = [];
+let adUnavailableForSession = false;
 let hadServiceWorkerController = Boolean(
   "serviceWorker" in navigator && navigator.serviceWorker.controller,
 );
@@ -819,7 +825,7 @@ function renderShift() {
         ? `<div class="hint-card">
             <span>RULE CHECK / ${escapeHtml(game.hint.title)}</span>
             <p>${escapeHtml(game.hint.text)}</p>
-            <b>本通提示已扣 20 分</b>
+            <b>${game.hint.cost ? "本通提示已扣 20 分" : "本通提示免费"}</b>
           </div>`
         : ""
     }
@@ -835,7 +841,7 @@ function renderShift() {
       </button>
       <button type="button" class="tool-button hint-tool" data-action="request-hint" ${game.hint ? "disabled" : ""}>
         <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-rule"></use></svg>
-        <div><b>${game.hint ? "已提示" : "提示"}</b><span>${game.hint ? "−20 分" : "本通扣 20 分"}</span></div>
+        <div><b>${game.hint ? "已提示" : "提示"}</b><span>${game.hint ? (game.hint.cost ? "−20 分" : "免扣分") : rewardedAds.available && !adUnavailableForSession ? "看视频免扣分" : "本通扣 20 分"}</span></div>
       </button>
     </div>
 
@@ -2338,6 +2344,39 @@ function exportAggregateReview() {
   }
 }
 
+async function revealHint() {
+  if (game.hint) return null;
+  let free = false;
+  if (rewardedAds.available && !adUnavailableForSession) {
+    const outcome = await rewardedAds.show();
+    if (outcome.status === "cancelled") {
+      showToast("需要完整观看视频，才能获得本次免费提示。", true);
+      return null;
+    }
+    if (outcome.status !== "rewarded") {
+      adUnavailableForSession = true;
+      render();
+      showToast("广告暂时不可用，再次点击提示将按普通规则扣 20 分。", true);
+      return null;
+    }
+    free = true;
+    track("ad_reward", { placement: "hint" });
+  }
+  const hint = game.requestHint({ free });
+  if (!hint) return null;
+  track("hint", {
+    call_id: game.current?.id || "",
+    rule: hint.ruleId,
+    penalty: hint.cost,
+    ad_rewarded: free,
+  });
+  haptic(10);
+  persist();
+  render();
+  showToast(free ? "广告观看完成，本通提示免扣分。" : "已查看提示，本通扣 20 分。");
+  return hint;
+}
+
 document.addEventListener("click", async (event) => {
   if (
     event.target.classList?.contains("modal-backdrop") &&
@@ -2400,18 +2439,7 @@ document.addEventListener("click", async (event) => {
       answerCall(target.dataset.answer);
       break;
     case "request-hint": {
-      const hint = game.requestHint();
-      if (hint) {
-        track("hint", {
-          call_id: game.current?.id || "",
-          rule: hint.ruleId,
-          penalty: hint.cost,
-        });
-        haptic(10);
-        persist();
-        render();
-        showToast("已查看提示，本通扣 20 分。");
-      }
+      await revealHint();
       break;
     }
     case "next": {
@@ -2804,18 +2832,7 @@ document.addEventListener("keydown", (event) => {
       return;
     }
     if (event.key.toLowerCase() === "h") {
-      const hint = game.requestHint();
-      if (hint) {
-        track("hint", {
-          call_id: game.current?.id || "",
-          rule: hint.ruleId,
-          penalty: hint.cost,
-        });
-        haptic(10);
-        persist();
-        render();
-        showToast("已查看提示，本通扣 20 分。");
-      }
+      void revealHint();
       return;
     }
   }

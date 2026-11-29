@@ -1,6 +1,6 @@
 // 匿名试玩记录：只保存玩法事件和安装级随机 ID，不采集姓名、联系方式或设备指纹。
 export const PLAYTEST_VERSION = 1;
-export const APP_VERSION = "0.9.1";
+export const APP_VERSION = "0.9.2";
 export const MAX_PLAYTEST_EVENTS = 600;
 
 export const PLAYTEST_EVENT_TYPES = new Set([

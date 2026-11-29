@@ -2070,22 +2070,23 @@ export class Game {
     return true;
   }
 
-  requestHint() {
+  requestHint({ free = false } = {}) {
     if (this.phase !== "shift" || !this.current) return null;
     const resolved = resolveCall(this.current, this.rules);
     const rule = RULES[resolved.ruleId];
     if (!this.hint) {
+      const cost = free ? 0 : 20;
       this.hint = {
         ruleId: rule.id,
         title: rule.title,
         text: rule.text,
-        cost: 20,
+        cost,
       };
-      this.hintPenalty += 20;
+      this.hintPenalty += cost;
       this.hintCount += 1;
       this.profile.stats.hints += 1;
     }
-    return { ...this.hint, charged: true };
+    return { ...this.hint, charged: this.hint.cost > 0 };
   }
 
   next() {

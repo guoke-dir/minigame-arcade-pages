@@ -3,7 +3,7 @@
   "name": "零点总机：十三号插孔",
   "short_name": "零点总机",
   "description": "手机竖屏规则怪谈接线员游戏。读登记簿、对守则，决定每一通深夜来电的去向。",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",

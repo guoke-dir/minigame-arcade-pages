@@ -1,4 +1,4 @@
-const CACHE_NAME = "zero-switchboard-0.9.1";
+const CACHE_NAME = "zero-switchboard-0.9.2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const APP_SHELL = [
   "./assets/icon-maskable-512.png",
   "./assets/apple-touch-icon.png",
   "./src/app.js",
+  "./src/ads.js",
   "./src/audio.js",
   "./src/engine.js",
   "./src/story-act2.js",
